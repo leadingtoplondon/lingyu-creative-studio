@@ -24,7 +24,7 @@
       "framing": "台阶下仰看",
       "silhouette": "由左下上升的柱廊剪影",
       "risk": "静音观看容易读成校园漫步，音频靠波形补足。",
-      "decision": "保留为备选。现场感强，取舍动作弱。若实拍有清晰的脚步瞬间，可反超 B。"
+      "decision": "现场以脚步声进入故事。"
     },
     {
       "id": "B",
@@ -33,7 +33,7 @@
       "framing": "正看编辑中的两个片段",
       "silhouette": "两段素材在行人前一刻断开",
       "risk": "若切缝不对准行人，会变成普通拼贴。",
-      "decision": "进入实拍打样。切口决定何时让人入场，编辑动作能改变画面。下一轮测试拿掉红线后是否仍看得到选择。"
+      "decision": "以剪辑点控制人物出现的时机。"
     },
     {
       "id": "C",
@@ -42,10 +42,10 @@
       "framing": "正立面的图形负形",
       "silhouette": "水平静区截断六根柱子的节奏",
       "risk": "封面容易像学院标志，抽掉字后看不出脚步。",
-      "decision": "更适合第二页解释停顿。只保留静区和节拍，不把楼体符号当校标。"
+      "decision": "利用静默承托标题。"
     }
   ],
-  "pick": "B",
+  "pick": "",
   "asset_request": "",
   "permissions_checked": false,
   "rank": "verified",
@@ -53,5 +53,7 @@
   "jobs": "directions",
   "job_sources": [],
   "proof_png": "",
-  "checks": {}
+  "checks": {},
+  "round_id": "sample-cover-r1",
+  "selection": null
 }

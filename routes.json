@@ -1,5 +1,5 @@
 {
-  "version": "6.0.0",
+  "version": "6.1.0",
   "roles": "agents/studio-director.md",
   "routes": {
     "cover": [
@@ -55,5 +55,21 @@
       "finish-review",
       "surgical-revision"
     ]
+  },
+  "selection": {
+    "applies_to": [
+      "cover",
+      "value",
+      "topic"
+    ],
+    "present": [
+      "A",
+      "B",
+      "C"
+    ],
+    "next": "await_user_selection",
+    "decision_maker": "user",
+    "automatic_selection": false,
+    "requires_later_user_turn": true
   }
 }

@@ -24,7 +24,8 @@ def route(page):
 
 
 def template(page):
-    return {'page': page, 'stage': 'concept', 'brief': '', 'campus_anchor': '',
+    return {'page': page, 'stage': 'concept', 'round_id': '', 'selection': None,
+            'brief': '', 'campus_anchor': '',
             'choice': '', 'copy': [], 'evidence_ids': [], 'approved_public_copy': False,
             'candidates': [dict(id=i, proof='', mechanism='', framing='', silhouette='',
                                 risk='', decision='') for i in 'ABC'],
@@ -79,6 +80,38 @@ def h(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def chosen_option(text):
+    """识别只含明确选择的短答。绝不从句子中截取一个字母当作授权。"""
+    if not word(text):
+        return None
+    label=re.fullmatch(
+        r'(?:请|我)?(?:选|选定|选择|确认|就选|按|用)? *(?:方案 *)?'
+        r'([ABCabcＡＢＣａｂｃ]|第[一二三123]张) *(?:方案)? *(?:做|制作|出正式稿)?[!！。.]?',
+        text.strip())
+    if not label:
+        return None
+    token=label.group(1).upper()
+    if token.startswith('第'):
+        return 'ABC'['一二三123'.index(token[1]) % 3]
+    return 'ABC'['ＡＢＣ'.index(token)] if token in 'ＡＢＣ' else token
+
+
+def confirm_selection(job, ids, board_id):
+    """只验证选稿记录的一致性。真实性仍需以原会话为准。"""
+    pick=job.get('pick')
+    receipt=job.get('selection')
+    require(word(pick) and pick in ids,'请先展示本轮 A、B、C 并等待用户选择')
+    require(isinstance(receipt,dict) and receipt.get('by')=='user','缺少用户选择记录')
+    require(receipt.get('option')==pick and chosen_option(receipt.get('reply'))==pick,
+            '未明确选定唯一方案或与登记不一致')
+    shown,reply=receipt.get('shown_turn'),receipt.get('reply_turn')
+    require(type(shown) is int and type(reply) is int and 0<shown<reply,
+            '请先展示，再等待独立的用户回复')
+    require(receipt.get('board_id')==board_id,'本轮选稿记录已失效，须重新展示')
+    require(job.get('selected_proof_hash')==ids[pick],'入选小稿摘要不一致')
+    return pick
+
+
 def check(job, base):
     """每次重读实物。声明仅为自报，不能证明读者反应、授权、事实与真伪。"""
     base=Path(base).resolve()
@@ -87,15 +120,16 @@ def check(job, base):
     require(page in CREATIVE,'check 仅用于新作 cover/value/topic，局改使用 press.html')
     stage=job.get('stage')
     require(stage in ('concept','material','review'),'阶段未知')
-    for k in ('brief','campus_anchor','choice','pick'):
+    for k in ('brief','campus_anchor','choice','round_id'):
         require(word(job.get(k)),'缺少 '+k)
     require(strings(job.get('copy')) and strings(job.get('evidence_ids')),'缺少分行文案或证据编号')
     options=job.get('candidates')
-    require(isinstance(options,list) and len(options)>=3,'至少三张小稿')
+    require(isinstance(options,list) and len(options)==3,'需要且仅需三张小稿')
     seen,ids=set(),{}
     fields=('mechanism','framing','silhouette')
     for c in options:
         require(isinstance(c,dict) and all(word(c.get(k)) for k in fields+('id','proof','risk','decision')),'每稿须含风格以外的差异、风险和取舍')
+        require(c['id'] in ('A','B','C'), '候选编号必须是 A、B、C')
         data=artifact(base,c['proof'],{'.svg','.png'})
         w,ht=size(data)
         require(w>=144 and w*16==ht*9,'小稿须为 9:16 且宽至少 144')
@@ -105,13 +139,18 @@ def check(job, base):
         ids[c['id']]=digest
     for x,y in itertools.combinations(options,2):
         require(sum(x[k].strip().casefold()!=y[k].strip().casefold() for k in fields)>=2,'两稿至少应有两种结构差异')
-    require(job['pick'] in ids,'选稿编号无效')
-    answer={'stage':stage,'page':page,'proof_hashes':ids,'pick':job['pick'],
-            'next':'confirm_sources_and_permissions','publish':False,
-            'limit':'仅文件和字段检查。差异标签、事实、可用权及审美须看实物复核。'}
+    # 绑定这一版的三个文件、页型和轮次，避免把其他轮的“B”移用到当前任务。
+    meta={k:job[k] for k in ('round_id','page','brief','campus_anchor','choice','copy')}
+    meta.update(proofs=ids,version=CONFIG['version'])
+    board_id=h(json.dumps(meta,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode())
+    answer={'stage':stage,'page':page,'round_id':job['round_id'],'board_id':board_id,
+            'proof_hashes':ids,'pick':None,'next':'await_user_selection','publish':False,
+            'limit':'仅检查文件和登记字段。无法证明已展示或用户身份，须与会话原文核对。'}
     if stage=='concept':
+        require(job.get('pick') in (None,'') and job.get('selection') is None,
+                '小稿阶段不可预选。请先向用户展示 A、B、C')
         return answer
-    require(job.get('selected_proof_hash')==ids[job['pick']],'入选小稿文件已变化或未绑定，需重新核对')
+    answer['pick']=confirm_selection(job,ids,board_id)
     require(job.get('permissions_checked') is True and job.get('approved_public_copy') is True,
             '缺少素材授权与文案核验记录')
     rank=job.get('rank')
@@ -183,6 +222,8 @@ def main():
             return 0
         obj=template(a.page) if a.cmd=='init' else check(json.loads(a.path.read_text(encoding='utf8')),a.path.parent)
         print(json.dumps(obj,ensure_ascii=False,indent=2))
+        if obj.get('next')=='await_user_selection':
+            return 3
         return 1 if obj.get('next')=='fix_checks' else 0
     except (OSError,ValueError,TypeError,KeyError,ET.ParseError,struct.error) as exc:
         print(json.dumps({'next':'revise','publish':False,'issue':str(exc)},ensure_ascii=False),file=sys.stderr)

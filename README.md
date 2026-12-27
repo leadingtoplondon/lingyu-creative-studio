@@ -1,12 +1,12 @@
-# Lingyu Creative Studio　/　6.0.0
+# Lingyu Creative Studio　/　6.1.0
 
 中文国际教育宣传页的主创 Agent、13 个专项 Skill 和两件制作工具。适用于 9:16 录取喜报、学位与职业价值页、按需专题及局部修订。
 
 ## 从这里开始
 
-1. 对话主创先读 [工作指令](agents/studio-director.md) 和 [路线索引](routes.json)。保留项目里已有的个性化底稿、院校资料与品牌原件。只取本次任务所需章节。GitHub 文件供授权访问，仓库本身不会替对话运行。
+1. 对话主创先读 [工作指令](agents/studio-director.md) 和 [路线索引](routes.json)。仅使用当前版独立指令、授权品牌原件和本次资料。只取本次任务所需章节。GitHub 文件供授权访问，仓库本身不会替对话运行。
 2. 打开 [研究与决策](docs/research.md)，阅读 [两种专业的推演](examples/campaigns.md)。下载后用浏览器打开 examples/board.html，可切换灰度、文字和尺寸。三张 SVG 是去掉个人信息的构图研究，不是官方校园照片或可发布广告。
-3. 做新稿先锁事实、设计小稿、选一稿，再按需生成辅助层。对话中的一句“制作”可以连续做完两段。不索取重复确认。要分开操作时先说“只交制作单与小稿”，再说“沿用已确认制作单，进入制作”。
+3. 第一轮必须把三种不同的可见小稿 A、B、C 展示给用户，停在 await_user_selection。只有之后收到用户明确选中当前方案的回复，才可进入成稿。只说“继续”不构成选择。
 4. 有可用图层时用本地浏览器打开 [原件合成台](tools/press.html)。不会传入 GitHub。只载入已脱敏材料，浏览器需支持 Canvas 与 createImageBitmap。不要把未脱敏原件放进工作目录。
 5. [命令与检查](docs/runbook.md) 提供可复现测试和状态解释。无命令行也可用同一套说明人工制作。工作代码不含自动联网抓图、自动发起生图、付费 API 或发帖功能。
 
@@ -27,7 +27,7 @@
 2. [学校识别与照片勘景](skills/campus-identity/SKILL.md)　需要校本视觉、真实校园及非通用构图时，提取能改变构图的场所证据。
 3. [从学科决策到视觉情节](skills/discipline-story/SKILL.md)　专业元素像图标或产品照时，寻找该专业独有的选择、可见改变与作品证据。
 4. [双语广告文案与取舍](skills/editorial-copy/SKILL.md)　用于首屏一句话、双语长名称、价值陈述或专题内容精简。
-5. [三种不同因果关系的小稿](skills/concept-lab/SKILL.md)　新作与全改时实际比较不同创意，保留落选理由，防止换皮。
+5. [三种不同因果关系的小稿](skills/concept-lab/SKILL.md)　新作与全改时向用户展示三案，等待亲自选择，防止换皮。
 6. [主视觉与空间调度](skills/key-art/SKILL.md)　将获选概念变成有机位、遮挡与第二层含义的可制作画面。
 7. [中英文字形与中心名次](skills/type-rank/SKILL.md)　解决长标题、贺语、手写世界排名、手机节奏和信息冲突。
 8. [ChatGPT 素材指令与返修](skills/image-brief/SKILL.md)　决定需不需要生图，将一个明确非证据素材交给绘图工具。
