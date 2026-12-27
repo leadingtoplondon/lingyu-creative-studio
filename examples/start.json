@@ -1,0 +1,16 @@
+{
+  "job": "DEMO-ONE",
+  "page": "cover",
+  "brief": "匿名音频叙事录取案例，测试第一轮判断，不制作成品。",
+  "audience": "学生与家长",
+  "school": "示例大学",
+  "campus_anchor": "现场入口立面，实拍待核",
+  "programme": "音频叙事（演示）",
+  "source_version": "demo-1",
+  "rights_version": "demo-only",
+  "asset_version": "demo-1",
+  "brand_version": "none",
+  "evidence_ids": [
+    "资料待核，仅教学示例"
+  ]
+}

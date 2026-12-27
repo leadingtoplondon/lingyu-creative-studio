@@ -1,75 +1,262 @@
 {
-  "version": "6.1.0",
+  "version": "7.0.0",
   "roles": "agents/studio-director.md",
+  "reviewer": "agents/review.md",
+  "profiles": {
+    "S1": {
+      "name": "选题策划",
+      "file": "agents/strategy.md",
+      "kind": "angle",
+      "skills": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "output": "传播重点"
+    },
+    "S2": {
+      "name": "创意总监",
+      "file": "agents/creative.md",
+      "kind": "story",
+      "skills": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab"
+      ],
+      "output": "故事机制"
+    },
+    "S3": {
+      "name": "文案编辑",
+      "file": "agents/copy.md",
+      "kind": "copy",
+      "skills": [
+        "editorial-copy"
+      ],
+      "output": "双语文案"
+    },
+    "P1": {
+      "name": "美术指导",
+      "file": "agents/art.md",
+      "kind": "layout",
+      "skills": [
+        "key-art",
+        "image-brief"
+      ],
+      "output": "独立构图小样"
+    },
+    "P2": {
+      "name": "版式与合成",
+      "file": "agents/print.md",
+      "kind": "detail",
+      "skills": [
+        "type-rank"
+      ],
+      "output": "局部打样"
+    },
+    "V1": {
+      "name": "分镜导演",
+      "file": "agents/storyboard.md",
+      "kind": "shots",
+      "skills": [
+        "script-beats",
+        "shot-continuity"
+      ],
+      "output": "带秒数的分镜"
+    },
+    "V2": {
+      "name": "声音指导",
+      "file": "agents/audio.md",
+      "kind": "audio",
+      "skills": [
+        "sound-direction"
+      ],
+      "output": "等长试听"
+    },
+    "V3": {
+      "name": "剪辑指导",
+      "file": "agents/cut.md",
+      "kind": "cut",
+      "skills": [
+        "roughcut-review"
+      ],
+      "output": "等长低清片段"
+    }
+  },
+  "pipelines": {
+    "cover": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "P1": [
+        "key-art",
+        "image-brief"
+      ],
+      "P2": [
+        "type-rank",
+        "letter-press"
+      ]
+    },
+    "value": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk",
+        "value-careers"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab",
+        "series-topic"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "P1": [
+        "key-art",
+        "image-brief"
+      ],
+      "P2": [
+        "type-rank"
+      ]
+    },
+    "topic": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab",
+        "series-topic"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "P1": [
+        "key-art",
+        "image-brief"
+      ],
+      "P2": [
+        "type-rank"
+      ]
+    },
+    "video": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab",
+        "series-topic"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "V1": [
+        "script-beats",
+        "shot-continuity"
+      ],
+      "V2": [
+        "sound-direction"
+      ],
+      "V3": [
+        "roughcut-review"
+      ]
+    }
+  },
   "routes": {
     "cover": [
+      "brief-strategy",
       "evidence-desk",
       "campus-identity",
       "discipline-story",
-      "editorial-copy",
       "concept-lab",
+      "editorial-copy",
       "key-art",
-      "type-rank",
       "image-brief",
+      "type-rank",
       "letter-press",
       "finish-review"
     ],
     "value": [
+      "brief-strategy",
       "evidence-desk",
-      "campus-identity",
       "value-careers",
+      "campus-identity",
       "discipline-story",
-      "editorial-copy",
       "concept-lab",
-      "key-art",
-      "type-rank",
-      "image-brief",
       "series-topic",
+      "editorial-copy",
+      "key-art",
+      "image-brief",
+      "type-rank",
       "finish-review"
     ],
     "topic": [
+      "brief-strategy",
       "evidence-desk",
-      "series-topic",
+      "campus-identity",
       "discipline-story",
-      "editorial-copy",
       "concept-lab",
+      "series-topic",
+      "editorial-copy",
       "key-art",
-      "type-rank",
       "image-brief",
+      "type-rank",
+      "finish-review"
+    ],
+    "video": [
+      "brief-strategy",
+      "evidence-desk",
+      "campus-identity",
+      "discipline-story",
+      "concept-lab",
+      "series-topic",
+      "editorial-copy",
+      "script-beats",
+      "shot-continuity",
+      "sound-direction",
+      "roughcut-review",
       "finish-review"
     ],
     "edit": [
       "surgical-revision",
       "evidence-desk",
-      "type-rank",
-      "letter-press",
       "finish-review"
+    ],
+    "audit": [
+      "finish-review",
+      "surgical-revision"
     ],
     "prompt": [
       "campus-identity",
       "discipline-story",
       "key-art",
       "image-brief"
-    ],
-    "audit": [
-      "finish-review",
-      "surgical-revision"
     ]
   },
   "selection": {
-    "applies_to": [
-      "cover",
-      "value",
-      "topic"
-    ],
+    "decision_maker": "user",
+    "automatic_selection": false,
+    "requires_later_user_turn": true,
+    "analysis": "await_analysis_confirmation",
+    "proposal": "await_user_selection",
     "present": [
       "A",
       "B",
       "C"
     ],
-    "next": "await_user_selection",
-    "decision_maker": "user",
-    "automatic_selection": false,
-    "requires_later_user_turn": true
+    "publish": false
   }
 }

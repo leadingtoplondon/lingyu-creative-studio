@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>领域国际教育 · 两次确认演练</title>
+<style>
+:root{--paper:#f9f6ef;--ink:#261f33;--smoke:#665d65;--line:#d1c7bd;--clay:#a22842;--gold:#c58f50}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(20px,5vw,58px)}
+header,footer,.actions,.status{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:2px solid var(--ink);font-weight:650}
+em{color:var(--clay);font:bold italic 30px Georgia;margin-right:13px}small,footer{font-size:14px;color:var(--smoke)}
+header small,.cap{color:var(--clay);font-size:13px;letter-spacing:.09em;font-weight:650}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0 42px}
+li{padding-bottom:10px;font-size:14px;color:var(--smoke);border-bottom:3px solid var(--line)}
+li[data-on="1"]{color:var(--clay);font-weight:700;border-color:var(--clay)}
+li[data-on="2"]{border-color:var(--gold);color:#694120}
+h1,h2,h3{margin:0;font-family:Georgia,"Songti SC","Noto Serif CJK SC","SimSun",serif;line-height:1.32}
+h1{font-size:clamp(29px,4.6vw,46px);max-width:19em;margin:12px 0 24px}
+h2{font-size:clamp(21px,2.9vw,27px);margin:9px 0 12px}
+h3{font-size:21px;margin:0 0 20px}
+p{margin:0 0 17px;max-width:40em}
+.lead{font-size:clamp(17px,2vw,20px)}
+.box{background:var(--ink);color:white;margin:24px 0;padding:clamp(18px,4vw,34px)}
+.box small{display:block;color:#e2c294;font-size:13px;letter-spacing:.1em;margin-bottom:15px}
+button{padding:11px 18px;font:inherit;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:4px;background:transparent;cursor:pointer}
+button:hover,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.box button{border-color:white;color:white}.box .primary{background:white;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:28px 0}
+article{border-top:1px solid var(--line);padding:12px 0 0;display:flex;flex-direction:column}
+article .letter{font:italic bold 46px Georgia;color:var(--clay)}article small{display:block;margin:0 0 18px}
+article button{margin-top:auto;background:var(--ink);color:white}
+footer{margin-top:30px;border-top:1px solid var(--line);padding:18px 0 0}
+footer button{border:none;padding:5px 0;color:var(--clay)}
+.sheet{padding:12px 18px;background:#efe9df;border-left:3px solid var(--gold);margin:20px 0;line-height:1.7}
+details{color:var(--smoke);font-size:15px;margin-top:1.2em}
+summary{cursor:pointer;color:var(--ink)}details p{margin:10px 0 0}
+@media(max-width:700px){.cards{grid-template-columns:1fr}li{font-size:13px}ol{gap:8px;margin-bottom:26px}header{gap:6px}header small{display:block}.box button{flex:1 1 auto}article button{width:100%}}
+</style></head>
+<body><main>
+<header><div><em>LT</em>领域国际教育　/　创作工作室</div><small>7.0　离线演练 · 不会提交决定</small></header>
+<ol><li>01　确认分析</li><li>02　比较三案</li><li>03　交接下一位</li></ol>
+<section id="page" aria-live="polite"></section>
+<noscript>此演练需在支持 JavaScript 的浏览器中打开。示例不会写入订单。</noscript>
+<footer><span>虚构任务　·　音频叙事硕士录取喜报</span><button data-do="reset">重新演练 ↻</button></footer>
+</main>
+<script>
+'use strict';
+const options=[
+ ['A','打开信的瞬间','先看见撕开信口时露出的一行贺语，再沿纸张边缘找到专业。','亲近、易懂。校园需要靠可信的现场细节识别。','决定保留哪一种声音','让撕开信封的一声脆响与现场的脚步连接起来。观者先收到喜讯，再发现有人在剪辑。','是否让开信的声音引出故事？'],
+ ['B','从校园听见喜讯','把真实校舍的竖向格栅当成时间节奏。空出的一拍，让贺语与录取信产生联系。','校区容易辨认。空白设计不好会显得像缺图。','让一处停顿揭示喜讯','把剪辑中的停顿落在建筑线条与纸面相接的位置。保持楼体真实，只移动前景纸条。','是否让观者在停顿处发现录取信？'],
+ ['C','第一句，谁先开口','贺词先到，画面随后露出采访现场，读者从一次声音的选择读懂专业。','专业动作清楚。不能暗示这是被录取学生的亲身经历。','先让观者听到回答','先给反应，再揭示画外采访者的位置。画面须标注编辑示意，拒绝杜撰学生发言。','是否用回答先于提问的顺序组织故事？']
+];
+let state=0,selected=null;
+const page=document.getElementById('page');
+function display(){
+ document.querySelectorAll('li').forEach((el,i)=>el.dataset.on=i<state?'2':i===state?'1':'0');
+ const h='<div class="cap">S1　选题策划　/　第一轮</div>';
+ if(state===0){
+ page.innerHTML=h+'<h1>先让人看懂喜讯，再让人发现声音。</h1><p class="lead">家长想确认录取，学生想看出这个专业到底学什么。建议第一眼读到祝贺和学校，第二眼才发现一次剪辑。</p><p>如果先把录音设备做成最大主体，很容易被看成器材广告。当前示例没有使用私人录取信和实际排名。</p><div class="box"><small>第一次停下　·　只决定传播目标</small><h3>是否同意先讲录取，再用剪辑动作表现专业？</h3><div class="row"><button data-do="confirm" class="primary">确认分析</button><button data-do="hold">暂不确认</button></div></div><p id="hint"></p><small>确认后只展示策划的三个方向，不会直接出图。</small>';
+ }else if(state===1){
+ page.innerHTML=h+'<h1>同一份喜讯，从哪里讲起？</h1><p>第二次停下。先比较三个传播重点，这一轮只选一个。学校、学位与录取性质保持一致。</p><div class="cards">'+options.map(o=>'<article><span class="letter">'+o[0]+'</span><h2>'+o[1]+'</h2><p>'+o[2]+'</p><small>取舍　'+o[3]+'</small><button data-do="'+o[0]+'">选 '+o[0]+'</button></article>').join('')+'</div><button data-do="reject">三个都不选</button><p id="hint"></p><details><summary>查看这一步的工作依据</summary><p>选题策划把“喜庆、专业、可信”拆成三种读者第一眼能认出的动作。事实核验保留了待补的原件、校区和榜单，没有把示意故事写成学生经历。</p></details>';
+ }else{
+ const o=selected;
+ page.innerHTML='<div class="cap">S2　创意总监　/　只交分析</div><h1>'+o[4]+'</h1><div class="sheet">上一步已选　'+o[0]+'　'+o[1]+'。本轮尚未选择。</div><p class="lead">'+o[5]+'</p><div class="box"><small>交接后再次停下</small><h3>'+o[6]+'</h3><div class="row"><button class="primary" data-do="back">退回策划重选</button><button data-do="end">停在这里</button></div></div><p id="hint"></p><small>演练到此为止。正式流程会等待你重新确认这一位的判断，才给出下一组三案。</small>';
+ }
+}
+document.addEventListener('click',e=>{
+ const k=e.target.dataset.do;
+ if(!k)return;
+ if(k==='reset'){state=0;selected=null}
+ else if(state===0&&k==='confirm')state=1;
+ else if(state===0&&k==='hold'){document.getElementById('hint').textContent='已停在分析。正式任务中，直接说想调整的观点，修订后再确认。';return}
+ else if(state===1&&k==='reject'){document.getElementById('hint').textContent='未做选择，不能交接。实际任务中将记录原因，再开启新一轮。';return}
+ else if(state===1&&['A','B','C'].includes(k)){selected=options.find(o=>o[0]===k);state=2}
+ else if(state===2&&k==='back'){state=1;selected=null}
+ else if(state===2&&k==='end'){document.getElementById('hint').textContent='演练已停下，没有提交任何决定或制作任务。';return}
+ else return;
+ display(); window.scrollTo(0,0);
+});
+display();
+</script></body></html>

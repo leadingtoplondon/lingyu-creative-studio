@@ -1,43 +1,88 @@
-# 操作与验收
+# 本地交接手册 · 7.0
 
-## 普通制作
+对话使用者可只用同版项目指令。需要可重复执行的记录时才使用下列工具。程序不会生成创意、上传或发送文件，创作者负责完成内容并实际展示。审批文件只能取自用户本人。不得代填用户回执。所有演示、自动测试与正式任务隔离。
 
-使用独立的同版 Project 指令，无需导入旧版资料。版本和实际读取结果要可查。GitHub 只存方法、通用工具和无身份样例。不可把学生、机构联系资料和授权记录写进仓库。
+## 1　环境和模拟开单
 
-1. 封面、专业页、指定专题和全改都先向用户展示三张实际小图 A、B、C。展示后必须等待后续用户消息。只有明确选定该页当前轮次的一稿才可制作。精确局改、仅写提示词或评稿除外。
-2. 图层在同一 sRGB 工作空间准备。封面底图包含已获准的实拍、文字、名次、后襟，完全不透明。原信 PNG 已扁平脱敏、等比预缩放。透明前景同画布，包含侧翼、前襟、装饰和两个原码。把关键行下方的空白也纳入保护行。近边投影不要压住保护行。导出是待审文件。
-3. 局改时打开合成台的第二模式。三层同尺寸，纯白区域才用候选稿，纯黑区域保留原图。复核蒙版轮廓是否正确。此工具不保留文件元数据。不要把输出作为法律文件或原件归档。
-4. 完成图交给未参与设计的人看。出片记录用“已检查项、证据、失败项、待核项”。未测扫码或缺真实材料不能宣称可发布。默认不外发。
+Python 3.9+，本地 SQLite，海报核查不要求其他 Python 包。视频核查需要 PATH 上的 ffprobe。完整视频测试还需要 ffmpeg。可选 Node 18+ 做离线交互逻辑测试。从仓库根目录运行。用隔离目录保管订单与已脱敏素材，目录名和 job 用无身份编号。此例不要放任何个人材料。
 
-## 命令行可选 · Python 3.9+，仅用标准库
+```sh
+python3 -B tools/studio.py start ../case-01/job.sqlite examples/start.json
+python3 -B tools/studio.py guide ../case-01/job.sqlite
+python3 -B tools/studio.py form ../case-01/job.sqlite > ../case-01/01.json
+```
 
-以下从仓库根目录执行。任务目录应位于仓库外。route 的输出仅供文字助手阅读，不能整段发给图像工具。
+在 01.json 中只将 data 的四个字段填为实际分析。可参考 examples/analysis.json。保留生成的票据、角色和操作。示例只供认识界面。下列命令提交分析，导出仅含分析的离线审阅页。
 
-~~~bash
-python3 -B tools/studio.py route cover
-python3 -B tools/studio.py route value
-python3 -B tools/studio.py check examples/brief.json
-python3 -B tools/studio.py init topic
-python3 -B -m unittest discover -s tests
-~~~
+```sh
+python3 -B tools/studio.py send ../case-01/job.sqlite ../case-01/01.json
+python3 -B tools/studio.py card ../case-01/job.sqlite ../case-01/01-review.html
+python3 -B tools/studio.py status ../case-01/job.sqlite
+```
 
-要在已有桌面 Chrome 环境复测合成核心，可选运行下列命令。测试使用临时浏览器配置、合成纯色占位块，不连接个人账号，不需要真实文件。根据本机调整可执行文件路径。
+到此应显示 await_analysis_confirmation。等待。实际展示后才可将用户下载并交还的 reply-*.json 交给 send。若按真实聊天文字登记，使用当轮 form 生成空表，准确录入用户原话，回看对话确认确为本人，不得用生成内容模拟授权。turn 是递增事件序号。每次受理后 ticket 更新，旧表不能再提交。审阅页仅生成下载，离线后不会自动入库。
 
-~~~bash
-python3 -B tests/check_press.py "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-~~~
+## 2　轮次与审阅
 
-### 本地任务字段
+后续重复 **status → guide → form → 填写本环节交付 → send**。guide 只在分析、提案或审校阶段读取当前方法和已锁内容。在等待时用 card 生成一次性审阅页。连续展示同一版本可复用同一页，不能用新内容覆盖旧文件。表单的回复作用域通过 ticket 和 display_id 绑定。
 
-- 用 init 生成空白 JSON 或参考 examples/brief.json。只存无身份的占位文案和事实来源 ID。每张候选稿附相对路径，限同目录或子目录中的静态 SVG 或 PNG。不得打开来源不明的 SVG。每张写清表现机制、视点、主要轮廓、风险和选择。check 不运行自然语言理解，不能防止故意用不同标签描述同一画面。
-- stage 为 concept，给本次该页设置不含身份的唯一 round_id。用 A、B、C 三个不同文件。pick 留空，selection 为 null。检查通过后输出 proof_hashes 和 board_id，下一步为 await_user_selection。图像对话可并排显示一张三联板。本地脚本检查的是三个原始小稿文件，不能确认真实读者看过。
-- **展示后停止。** 不得从示例、建议、默认值或模型回复代取用户选择。将本组稿件展示给用户，留下本地的展示记录。确认用户后来明确选定一张并授权开始后，才据实记录 pick 与 selection。修改任何一稿、变更页型或新开轮次均重置选择。
-- selection 为对象，字段包括 by（user）、board_id（本轮摘要）、option（与 pick 一致的 A/B/C）、shown_turn 与 reply_turn（对话内真实的先后消息序号，均为正整数且后者更大）、reply（只保留单纯的选稿短答，如“选 B”）。脚本只识别明确短答，复杂、混合或暂缓回复请等待明确确认，不改写用户原意。脚本验证输入记录之间的一致性，不能认证提供者或代替聊天历史。对话本身遵守上述流程，不要求用户填写表单、序号或哈希。
-- 进入 material 时把对应小稿摘要填入 selected_proof_hash。权限与公开文案核验后才把 permissions_checked 和 approved_public_copy 改为 true。rank 选 omit 或 verified，后者填写 rank_source。jobs 选 directions、listings 或 fortune。有职位需 job_sources，使用榜单还要 fortune_source 和 group_link。若需生图，检查 asset_request 的隐私再设置 asset_privacy_reviewed。空指令对应直接合成。
+|阶段|有效动作|下一步|
+|---|---|---|
+|analyse|只交 judgement、basis、risk、question|等用户确认分析|
+|await_analysis_confirmation|后续单独回复“确认分析”或“确认判断”|propose，仍是同一角色|
+|propose|按表单给足三案与各项贡献，必要时附实际文件|等用户选案|
+|await_user_selection|“选 A”“第二张”“按 C 做”等单选|下一角色只做分析，最后一位进入制作单|
+|paused|“选 B，先别做”会暂停。“恢复推进”才继续|保留原选择|
+|production|核准文案、引用、权利与制作计划|proof，返回本版制作单|
+|proof|绑定 production_id 与实际成稿的相对路径|review|
+|review|每项填 pass 及真实证据，明确自检或独立审校|await_acceptance|
+|await_acceptance|验收通过或接收本版|accepted，始终不发布|
 
-- 进入 review 时，proof_png 填同目录下的待审 PNG 路径。通过 python3 tools/studio.py hash 跟文件路径取得摘要，逐项核过再给 reviewed_sha256。checks 中按缺项名称记录对象，如 {"result":"pass","evidence":"本地原信抬头至第三段逐字比对，见核对表 A"}。失败或未测填写 fail 或 untested。每次改稿都更新绑定并重做受影响的检查。程序不读取或认证核对表。
-- 样稿检查返回 await_user_selection，命令行退出 3 表示正在等待用户。素材阶段仅准备 make_one_layer 或 compose_from_originals。只有全部要求已显式记录才返回 human_review。脚本始终不发布。退出 0 表示完成本次结构检查，1 为缺复核记录，2 为任务输入或阶段条件错误。它检查 PNG 容器及 CRC，不能替代解码与观察画面。带透明度、正文、码和隐私由合成台及人工复查。
+更换学校、专业、学生、页别应新建订单。新任务上下文参照 examples/start.json，video 另加整数 seconds。含招聘核查用 careers=true，视频含原信用 letter=true。原始证据变动要更新 evidence_ids、source_version，权利和素材用 rights_version、asset_version。程序不会自行发现远程网页改变。brand_version 仅用于署名层变动。
 
-## 退件与停用
+每项贡献如实填写 input、change、result、check。能拿出结果才将 status 设为 demonstrated。未验证不可勾选。工具只检查记录和指定媒体文件，不能判定方法真被执行过。若本轮无需额外生图，image-brief 交原片替代、试裁结果与核验。P2 的原件项在提案时给无身份打样和检查计划，最终 QA 必须另核原件。
 
-无实物只标构想。缺原信或权限只交待合成稿。有隐私风险不展示问题区域。条件误读、文书伪造、错误排名或错误目标码均单独退回。若新版本影响日常工作，恢复上一份独立指令及其固定提交即可。分支与完整提交号由项目持有人在私域维护。
+## 3　文件与角色差异
+
+- S1 交三种角度的依据和舍弃项，S2 填观察位置与主轮廓，S3 的 copy 逐行存数组。校名、榜单及原信对齐人工核准，不交身份证明给生成器。
+- P1 交三份同尺寸、至少 144 像素宽的完整 9∶16 PNG 或独立静态 SVG，centres 填标题、场景、证据三个重心的百分坐标，例如 [[25,14],[62,36],[50,74]]。每两稿至少两处移动达到画幅百分坐标的 12 个单位。这是本版试排筛选值，仅用于提醒检查。仍须肉眼比较真实轮廓、遮挡、光向与断行。三联板只供对照。
+- P2 固定 variable，给三份同尺寸局部样，短边至少 96 像素，不可拿 P1 原图重复充数。已批准的上游样稿必须保留。V1 的三个分镜各 3–5 格，时间连续，首尾从 0 到秒数。V2 给等长同采样率与通道数的 PCM WAV，V3 给同长度同规格的竖屏 MP4 片段，至少 144 宽且含声轨。不能用文字或目录替代实物。
+- 文件路径相对于 .sqlite 所在目录，单个文件上限 80 MB。请只使用本地可信、已脱敏、无外链的文件。初检看格式和摘要，实际解码、画质与内容另核。浏览器打不开媒体时改用兼容编码重新展示，不能沿用旧票据。
+- 制作单保留 S3 逐字文案。正式版另层拼入获准私有字段。真实姓名、地址、原码和电话不进生图指令。排名核实须带 rank_source、rank_scope。岗位选择 listings 或 fortune 须给 job_sources，后者另填 fortune_source 与 group_link。单用方向写 directions。内页需 source_note。
+- 正式输出为 9∶16 PNG 或带声轨的竖屏 MP4，宽至少 1080。建议原件中下部合成。生产阶段的素材指令仅交无身份、获授权辅助层。实测双码去向、手机阅读、静音、首末帧和过渡帧。成品验收页包含实际成稿，不得公开分享。
+
+## 4　查记录、退回与恢复
+
+```sh
+python3 -B tools/studio.py history ../case-01/job.sqlite
+python3 -B tools/studio.py evidence ../case-01/job.sqlite
+python3 -B tools/studio.py back ../case-01/job.sqlite > ../case-01/return.json
+```
+
+back 只生成空退回表。填 reason 与 target 后用 send。目标只能是当前或此前已到达的角色。新一轮从该角色分析开始，保留上游。QA 重交文件，MASTER 重核制作单。变更基础资料时在退回表附完整新 context，单改署名版本可退 P2 或 V3，其余变更从 S1 重新核准。样稿损坏或被替换，仍可用 back 退到相应角色。恢复时连同原文件、版本与本地数据库一并恢复。不要更改数据库。用户交付给你的原始回执独立存放。
+
+## 5　合成与局改
+
+```sh
+python3 -B tools/studio.py press ../case-01/job.sqlite ../case-01/press-01.html
+```
+
+只在封面进入 proof 时可签发本次合成台。用浏览器打开该本地文件，载入不透明底图、原尺寸扁平脱敏信件、带透明通道的同尺寸前景。检查纸张保护行和底边遮挡。侧翼、光影、双码可用性仍需人工检查。导出的 PNG 是待审件，提交时要匹配本版制作单。仓库的 tools/press.html 默认只开局改。黑白遮罩的白色可改、黑色受保护。无损母版上逐像素核对。离线合成台不能撤回已经保存的文件，改稿后停用旧副本。
+
+## 6　从海报转视频
+
+原单已验收，同一创意、同一事实、同一授权范围且获准做视频时，先展示需要复用的 S1、S2、S3 和时长。请用户明确确认。若涉及新证据、新口播或授权范围改变，重新走 video 的共享角色。绝不跨个案沿用个人素材。下列为待填表结构，reply 必须来自后续真实回复“确认复用共同三项到本次视频”，turn 须晚于原单记录。
+
+```json
+{"by":"user","ticket":"","turn":0,"job":"","seconds":15,"rights_evidence":"","reply":""}
+```
+
+```sh
+python3 -B tools/studio.py reuse-video ../case-01/job.sqlite ../clip-01/job.sqlite ../case-01/permission.json
+```
+
+仅带入原单三项获选内容和引用，直接从 V1 分析开始。复用封面时默认保留原信核验要求。P1、P2、原件和码不会复制。中途断电导致一次性许可已消耗而新单未完成时，保留故障现场重新确认。已分叉的订单各自独立，源头撤回授权应暂停所有相关单并复核。
+
+## 7　边界
+
+邮件、发帖、自动同步、真实身份校验、云端渲染均不在本工具权限内。数据库、审阅页和审校证据含工作内容，按敏感材料隔离。SQLite 历史摘要用于检测意外变动，不能替代受控的用户身份系统。退出码 0 表示命令处理成功，**查看 stage 才能判断是否等待**。退出码 2 表示拒绝或错误。旧稿 check 输出仅作结构参考，不能解锁 V7。

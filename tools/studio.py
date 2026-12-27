@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""本地选取工作说明和检查实物交接。无网络调用，不自动发布。Python >= 3.9。"""
+"""工作室 7.0。新单用 start、status、form、send。旧稿 check 仅作结构复核。"""
 import argparse
 import hashlib
 import itertools
@@ -19,7 +19,8 @@ CREATIVE = ('cover', 'value', 'topic')
 
 def route(page):
     """只拼接本任务要用的角色与技能，输出可传给文字助手的说明。"""
-    paths = [CONFIG['roles']] + ['skills/'+key+'/SKILL.md' for key in ROUTES[page]]
+    paths = [CONFIG['roles']] + [CONFIG['profiles'][role]['file'] for role in CONFIG['pipelines'].get(page,{})]
+    paths += [CONFIG['reviewer']] + ['skills/'+key+'/SKILL.md' for key in ROUTES[page]]
     return '\n\n'.join((ROOT/path).read_text(encoding='utf8') for path in paths)
 
 
@@ -140,7 +141,7 @@ def check(job, base):
     for x,y in itertools.combinations(options,2):
         require(sum(x[k].strip().casefold()!=y[k].strip().casefold() for k in fields)>=2,'两稿至少应有两种结构差异')
     # 绑定这一版的三个文件、页型和轮次，避免把其他轮的“B”移用到当前任务。
-    meta={k:job[k] for k in ('round_id','page','brief','campus_anchor','choice','copy')}
+    meta={k:job[k] for k in ('round_id','page','brief','campus_anchor','choice','copy','evidence_ids','candidates')}
     meta.update(proofs=ids,version=CONFIG['version'])
     board_id=h(json.dumps(meta,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode())
     answer={'stage':stage,'page':page,'round_id':job['round_id'],'board_id':board_id,
@@ -174,11 +175,10 @@ def check(job, base):
     if req:
         require(job.get('asset_privacy_reviewed') is True,'对外素材指令需先人工复核隐私')
         require(not re.search(r'https?://|[\w.-]+@[\w.-]+|\d(?:[ -]?\d){7,}|同学|学号|收件人|申请号',req),'素材提示词疑含私人字段或链接')
-        answer['next']='make_one_layer'
-        answer['image_brief']=req+'。只出辅助层，不含文字、数字、机构标识、信件、二维码或可识别人物。'
-    else:
-        answer['next']='compose_from_originals'
+    # 兼容旧稿验算。即使旧票据有效也绝不签发生产许可。
+    answer.pop('image_brief',None)
     if stage=='material':
+        answer.update(next='role_review_required',legacy=True)
         return answer
     data=artifact(base,job.get('proof_png'),{'.png'})
     require(data.startswith(b'\x89PNG'),'只接受 PNG 成稿')
@@ -201,11 +201,14 @@ def check(job, base):
         return isinstance(row,dict) and row.get('result')=='pass' and word(row.get('evidence'))
     missing=[k for k in expect if not passed(k)]
     answer.pop('image_brief',None)
-    answer.update(next='fix_checks' if missing else 'human_review',missing=missing,sha256=digest)
+    answer.update(next='fix_checks' if missing else 'role_review_required',missing=missing,sha256=digest)
     return answer
 
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1] not in ('route','init','check','hash'):
+        import workflow
+        return workflow.cli()
     ap=argparse.ArgumentParser(description=__doc__)
     sub=ap.add_subparsers(dest='cmd',required=True)
     sub.add_parser('route').add_argument('page',choices=ROUTES)
@@ -222,7 +225,7 @@ def main():
             return 0
         obj=template(a.page) if a.cmd=='init' else check(json.loads(a.path.read_text(encoding='utf8')),a.path.parent)
         print(json.dumps(obj,ensure_ascii=False,indent=2))
-        if obj.get('next')=='await_user_selection':
+        if obj.get('next') in ('await_user_selection','role_review_required'):
             return 3
         return 1 if obj.get('next')=='fix_checks' else 0
     except (OSError,ValueError,TypeError,KeyError,ET.ParseError,struct.error) as exc:

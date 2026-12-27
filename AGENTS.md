@@ -1,5 +1,5 @@
-# Lingyu Creative Studio 6.1
+# Lingyu Creative Studio 7.0
 
-本仓库是教育宣传的制作手册和本地工具。收到宣传任务先读 agents/studio-director.md 与 routes.json，按页型挑选 skills/<name>/SKILL.md。项目的原有要求由委托方保管，本仓库不存私密素材。编辑本仓库时保留页型与证据边界，执行 python3 -B -m unittest discover -s tests 后检查差异。不要提交任何真实学生材料、客户工作目录、联系信息、图片二进制或未确认权利的资产。工具不会上传、发帖或修改其他项目。
+本库保存国际教育宣传的角色手册、方法及本地工作流。修改时保留原件、脱敏、招聘证据、用户逐角色确认和选择、单独审校、禁止自动发布等边界。阅读 agents/studio-director.md 和 routes.json，仅载入当前角色及其技能。每个创作角色先分析，等用户确认，才展示本角色三个提案，再等用户亲选一个。新作第一条回复只能是 S1 分析，不能制图或预选。旧示例没有授权效力。
 
-新作和整页重构第一次交付必须向用户展示 A、B、C 三张可见小稿，停在 await_user_selection。不能在同一回复选择或制作正式稿。局改仅限用户指定且可保护的区域。
+开发检查用 python3 -B -m unittest discover -s tests -v 和 git diff --check。只提交通用手册、程序、合成样本和无身份回归。业务资料、原信、联络方式、二维码、工作库、审批凭据、媒体文件都留在仓库之外。

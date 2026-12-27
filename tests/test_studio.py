@@ -35,8 +35,8 @@ class Checks(unittest.TestCase):
                         selection=dict(by='user', board_id=board['board_id'], option=option,
                                        shown_turn=3, reply_turn=4, reply='选 '+option))
 
-    def test_six_routes(self):
-        self.assertEqual(len(s.ROUTES),6)
+    def test_seven_routes(self):
+        self.assertEqual(len(s.ROUTES),7)
         all_keys=set()
         for page,keys in s.ROUTES.items():
             contents=s.route(page)
@@ -45,7 +45,7 @@ class Checks(unittest.TestCase):
                 all_keys.add(k)
                 self.assertIn('name: '+k+'\n',contents)
         self.assertEqual(all_keys,{x.name for x in (ROOT/'skills').iterdir() if x.is_dir()})
-        self.assertEqual(len(all_keys),13)
+        self.assertEqual(len(all_keys),18)
 
     def test_demo(self):
         self.assertEqual(self.run_job()['next'],'await_user_selection')
@@ -131,7 +131,7 @@ class Checks(unittest.TestCase):
             self.assertIn('await_user_selection',text)
             self.assertNotIn('不需要用户例行选稿',text)
             self.assertNotIn('默认连续完成',text)
-            self.assertIn('第一轮展示之后结束回复',text)
+            self.assertIn('await_analysis_confirmation',text)
 
     def test_duplicate_proof(self):
         self.job['candidates'][0]['proof']='B.svg'
@@ -178,14 +178,14 @@ class Checks(unittest.TestCase):
 
     def test_no_image_needed(self):
         self.material()
-        self.assertEqual(self.run_job()['next'],'compose_from_originals')
+        self.assertEqual(self.run_job()['next'],'role_review_required')
 
     def test_asset(self):
         self.material()
         self.job.update(asset_request='窗边纸张',asset_privacy_reviewed=True)
         result=self.run_job()
-        self.assertEqual(result['next'],'make_one_layer')
-        self.assertNotIn('UCL',result['image_brief'])
+        self.assertEqual(result['next'],'role_review_required')
+        self.assertNotIn('image_brief',result)
 
     def test_sensitive(self):
         self.material()
@@ -226,7 +226,7 @@ class Checks(unittest.TestCase):
         self.job['checks']['privacy']['result']='untested'
         self.assertEqual(self.run_job()['missing'],['privacy'])
         self.job['checks']['privacy']['result']='pass'
-        self.assertEqual(self.run_job()['next'],'human_review')
+        self.assertEqual(self.run_job()['next'],'role_review_required')
         self.assertFalse(self.run_job()['publish'])
 
 
