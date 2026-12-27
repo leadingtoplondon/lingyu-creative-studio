@@ -243,7 +243,7 @@ class Controls(unittest.TestCase):
             self.assertEqual(self.s['turn'],20)
             self.assertEqual(len(self.s['records']),5)
             self.step()
-            self.assertTrue(f.show(self.s,self.base)['production_open'])
+            self.assertFalse(f.show(self.s,self.base)['production_open'])
             self.reach('QA','accepted')
             self.assertFalse(f.show(self.s,self.base)['publish'])
 
@@ -372,7 +372,7 @@ class Controls(unittest.TestCase):
         job['evidence_ids']=['replacement']
         self.assertNotEqual(a['board_id'],old.check(job,self.base)['board_id'])
 
-    def test_job_press_release(self):
+    def test_no_offline_press_release(self):
         cli=[sys.executable,'-B',str(ROOT/'tools/studio.py')]
         f.start(self.path,fixture())
         target=self.base/'table.html'
@@ -382,10 +382,8 @@ class Controls(unittest.TestCase):
         s=f.load(self.path)
         for _ in range(21):
             s=f.load(self.path,fill(s))
-        subprocess.run(cmd,capture_output=True,check=True)
-        self.assertIn(s['production_id'],target.read_text())
-        self.assertNotIn(s['context']['brief'],target.read_text())
-        self.assertIn("const orderID = ''",(ROOT/'tools/press.html').read_text())
+        self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+        self.assertFalse(target.exists())
 
     def test_one_turn_one_action(self):
         self.reach('S1',f.ANALYSIS)

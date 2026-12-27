@@ -26,7 +26,7 @@ def source_id():
     paths = ['VERSION', 'AGENTS.md', 'routes.json', CONFIG['roles'], CONFIG['reviewer']]
     paths += [p['file'] for p in CONFIG['profiles'].values()]
     paths += ['skills/'+s+'/SKILL.md' for s in sorted(set(sum(CONFIG['routes'].values(), [])))]
-    paths += ['tools/'+s for s in ['studio.py','workflow.py','proofs.py','press.html','review_card.py']]
+    paths += ['tools/'+s for s in ['studio.py','workflow.py','proofs.py','press.html','review_card.py','raster.py','transit.py','station.py','station.html']]
     return signature({p: h((ROOT/p).read_bytes()) for p in paths})
 
 

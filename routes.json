@@ -1,5 +1,5 @@
 {
-  "version": "7.0.0",
+  "version": "7.1.0",
   "roles": "agents/studio-director.md",
   "reviewer": "agents/review.md",
   "profiles": {
@@ -245,6 +245,15 @@
       "key-art",
       "image-brief"
     ]
+  },
+  "desk": {
+    "entry": "tools/station.py",
+    "protocol": "LT-7.1",
+    "auxiliary_only": "LT-7.1-ASSET",
+    "requires_user_choice": true,
+    "import_stages": ["analyse", "propose"],
+    "export_stage": "accepted",
+    "publish": false
   },
   "selection": {
     "decision_maker": "user",

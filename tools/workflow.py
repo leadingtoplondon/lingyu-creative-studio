@@ -84,7 +84,10 @@ def show(s,base,check=True):
         r.update(review_keys=review_keys(s['context'],s['production']),proof=s['proof'])
     if stage==ACCEPT:
         r.update(proof=s['proof'],review=s['review'])
-    if stage=='proof':
+    if not s.get('managed'):
+        r['production_open']=False
+        r['limit']='仅作离线流程检查。不能签发工作台制作许可或成品。'
+    if stage=='proof' and s.get('managed'):
         r['handoff']={'id':s['production_id'],'plan':s['production'],
                       'selected':{k:picked(s,k) for k in s['records']}}
     if s.get('return_note'):
@@ -326,6 +329,7 @@ def load(path,action=None):
     try:
         s,prior=snapshots(db)
         if action is not None:
+            require(not s.get('managed'),'该单由本机工作台管理，命令行不得代签或写入')
             s=event(s,action,base)
             save(db,s,action,prior)
         return s
@@ -338,6 +342,7 @@ def reuse_video(src,dst,permission):
     db=session(src)
     try:
         parent,prior=snapshots(db)
+        require(not parent.get('managed'),'受控订单只能从工作台授权转视频')
         valid_files(parent,Path(src).resolve().parent)
         require(parent['context']['page']!='video' and parent['stage']=='accepted','原图尚未接收或已是短片')
         require(permission.get('by')=='user' and permission.get('reply')=='确认复用共同三项到本次视频'
@@ -397,7 +402,7 @@ def evidence(s,base):
 
 
 def cli():
-    parser=argparse.ArgumentParser(description='领域 7.0 本地交接。旧版检查另用 check 文件，不签发许可。')
+    parser=argparse.ArgumentParser(description='领域 7.1 本地交接。旧版检查另用 check 文件，不签发许可。')
     sub=parser.add_subparsers(dest='cmd',required=True)
     for k in ('start','status','form','send','back','history','evidence','guide','card','press','reuse-video'):
         cmd=sub.add_parser(k)
@@ -450,17 +455,9 @@ def cli():
                     print((ROOT/p).read_text(encoding='utf-8'))
                 return 0
             elif a.cmd=='press':
-                valid_files(s,base)
-                require(s['stage']=='proof' and s['context']['page']=='cover', '仅获准制作的封面可以开合成台')
-                require(a.file.suffix.lower()=='.html','请使用 .html')
-                raw=(ROOT/'tools/press.html').read_text(encoding='utf-8')
-                marker="const orderID = ''"
-                require(raw.count(marker)==1,'合成台版本不符')
-                html=raw.replace(marker,"const orderID = '"+s['production_id']+"'")
-                with a.file.open('x',encoding='utf-8') as fp:
-                    fp.write(html)
-                result=dict(press=a.file.name,production_id=s['production_id'],publish=False)
+                raise ValueError('7.1 已关闭离线新作合成许可。请从工作台创建订单并在当前会话合成')
             elif a.cmd=='card':
+                require(not s.get('managed'),'受控订单请使用工作台，禁发离线批准页')
                 from review_card import render
                 valid_files(s,base)
                 require(a.file.suffix.lower()=='.html','请使用 .html')

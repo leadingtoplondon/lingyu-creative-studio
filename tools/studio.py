@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""工作室 7.0。新单用 start、status、form、send。旧稿 check 仅作结构复核。"""
+"""工作室 7.1。正式创作使用 station.py。此处仅作离线流程与旧稿校验。"""
 import argparse
 import hashlib
 import itertools

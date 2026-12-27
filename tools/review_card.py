@@ -100,7 +100,7 @@ def render(s,base):
         html+='</details>'+btn('接收本版，不发布','接收本版')
     else:
         html+='<h1>已选 '+esc(status['chosen'])+'，当前暂停</h1>'+btn('恢复推进','恢复推进')
-    html+='<p id="msg" role="status"></p><footer>按钮只保存本轮的本地回复文件。如需修改，直接在原对话反馈。请勿公开本页。<small>7.0 · '+esc(s['ticket'][:8])+'</small></footer>'
+    html+='<p id="msg" role="status"></p><footer>按钮只保存本轮的本地回复文件。如需修改，直接在原对话反馈。请勿公开本页。<small>7.1 · '+esc(s['ticket'][:8])+'</small></footer>'
     js='const ticket='+json.dumps(form(s),ensure_ascii=True).replace('<','\\u003c')+';\n'+"""
 document.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
  const reply=button.dataset.answer;

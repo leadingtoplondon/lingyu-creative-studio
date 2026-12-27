@@ -1,11 +1,11 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>原件合成台 · Studio 07</title>
+<title>已定稿局部修改 · Studio 07</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eeeae2;color:#142e34;font:15px/1.6 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:4vw}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #809396;margin-bottom:22px}h1{font:600 32px serif;margin:15px 0}small{color:#426061;letter-spacing:2px}.body{display:grid;grid-template-columns:1.1fr 1fr;gap:38px}.stage{background:#12333b;min-height:440px;display:grid;place-items:center;padding:20px;position:relative;color:white}.stage p{position:absolute;opacity:.7}canvas{max-height:75vh;max-width:100%;height:auto;width:auto}label{display:block;font-weight:600;margin-top:8px}input,select{font:inherit;background:#fffdf8;max-width:100%;padding:6px 10px;border:1px solid #c9c9be;border-radius:3px}input[type=file]{display:block;font-size:13px;width:100%;font-weight:400}.nums{display:flex;gap:14px}.nums input{display:block;width:90px}button{font:inherit;font-weight:bold;color:#fff;background:#0b5558;border:0;padding:11px 20px;cursor:pointer;margin:12px 5px 0 0}button:disabled{opacity:.35;cursor:default}#out{padding:12px;background:#fffcf6;border-left:4px solid #bd4934;white-space:pre-line;font-size:14px}p{margin:8px 0}details{margin-top:16px}summary{cursor:pointer;font-weight:600}strong{color:#a43521}select{width:100%;font-weight:bold} @media(max-width:760px){.body{grid-template-columns:1fr}.stage{min-height:320px}h1{font-size:23px}}
 </style>
-<main><header><h1>原件合成台</h1><small>STUDIO · 07 / LOCAL</small></header>
+<main><header><h1>已定稿局部修改</h1><small>STUDIO · 07 / LOCAL</small></header>
 <div class="body"><section>
 <select id="mode" aria-label="工作模式"><option value="letter">01　信封合成与遮挡检查</option><option value="edit">02　局部替换与像素保护</option></select>
 <p><strong>仅使用已脱敏的 PNG 副本。</strong>浏览器本地计算，无上传。换模式或重新选文件会清空预览。</p>
@@ -16,19 +16,19 @@
 <label>透明前景 · 含侧翼、前襟、勋章、已排品牌与原码<input type="file" id="front" accept="image/png"></label>
 <p>前景与底图同尺寸。保护行从原信顶边起算，至少包含项目与录取性质的末行。关键句需人工确认。</p></div>
 <div id="edit" hidden><label>已认可的原图<input type="file" id="original" accept="image/png"></label><label>改稿<input type="file" id="revision" accept="image/png"></label><label>黑白蒙版 · 纯白允许改，纯黑锁定<input type="file" id="mask" accept="image/png"></label><p>三份 PNG 必须等大。只使用全不透明的纯黑和纯白。不允许全白或全黑。允许区内的过渡应在改稿里做好。</p></div>
-<button id="run">预览与检查</button><button id="save" disabled>导出待审 PNG</button>
+<button id="run">预览与检查</button><button id="save" disabled>导出局改对照 PNG</button>
 <p id="out" role="status">等待本地文件。不会自动放行发布。</p>
 <details><summary>检测能证明什么</summary><p>合成模式核对画幅、保护行是否被压住、纸张最底一行是否全部进入袋口。局改模式逐像素以原图和许可范围为准，仅在解码后的 sRGB 画布比较，文件元数据和 ICC 配置不保留。</p><p>这里无法检查文字真伪、校园使用权、脱敏是否完整、实际扫码目标或读者感受。若检测失败，修改源图层再试。勿为了通过而缩短保护区。</p></details>
 </section><div class="stage"><p id="empty">9 × 16　/　等待预览</p><canvas id="preview" width="1" height="1"></canvas></div></div></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), c=$('preview'), g=c.getContext('2d',{willReadFrequently:true})
-// Full letter assembly is available in a locally issued job-specific copy.
+// 7.1 reserves new cover production for a current local session.
 const orderID = ''
 if(!orderID){
  $('mode').value='edit';$('mode').options[0].disabled=true
  $('letter').hidden=true;$('edit').hidden=false
- $('out').textContent='此页可做已确定的局改。新喜报请在本地工作流核准制作单后打开专属合成台。'
+ $('out').textContent='此页可做已确定的局改。新作请从 7.1 工作台进入。'
 }else{
  $('out').textContent='仅供本版待审样。制作单 '+orderID.slice(0,12)
 }
@@ -86,7 +86,7 @@ function inspect(a,b,d,mode){
 }
 $('run').onclick=async()=>{
  reset();const job=serial, mode=$('mode').value,imgs=[]
- try{need(mode==='edit'||orderID,'新作须先走完逐角色确认');for(let id of mode==='letter'?['base','paper','front']:['original','revision','mask'])imgs.push(await read(id))
+ try{need(mode==='edit','新作须先走完逐角色确认');for(let id of mode==='letter'?['base','paper','front']:['original','revision','mask'])imgs.push(await read(id))
  if(job!==serial)return
  $('empty').hidden=true;$('out').textContent=inspect(...imgs,mode);$('save').disabled=false
  }catch(e){if(job===serial)$('out').textContent='未放行。'+e.message}

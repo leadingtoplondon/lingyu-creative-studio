@@ -1,5 +1,7 @@
-# Lingyu Creative Studio 7.0
+# Lingyu Creative Studio 7.1
 
 本库保存国际教育宣传的角色手册、方法及本地工作流。修改时保留原件、脱敏、招聘证据、用户逐角色确认和选择、单独审校、禁止自动发布等边界。阅读 agents/studio-director.md 和 routes.json，仅载入当前角色及其技能。每个创作角色先分析，等用户确认，才展示本角色三个提案，再等用户亲选一个。新作第一条回复只能是 S1 分析，不能制图或预选。旧示例没有授权效力。
 
 开发检查用 python3 -B -m unittest discover -s tests -v 和 git diff --check。只提交通用手册、程序、合成样本和无身份回归。业务资料、原信、联络方式、二维码、工作库、审批凭据、媒体文件都留在仓库之外。
+
+正式制作从 tools/station.py 进入。任务文件与回传文件均无审批权。用户确认、制作单、送审、接收、导出为不同事件，插件与对话均不替用户推进。测试见 docs/validation.md。

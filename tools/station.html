@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>领域创作工作室 · 7.1</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#271e33;--wine:#8b2946;--line:#e0dad2;--paper:#f6f4ef;--slate:#615a66;--green:#18614e;--amber:#c6995d}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(1120px,92%);margin:auto}header,footer,.line,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}header,footer,.line{justify-content:space-between}
+header{padding:24px 0 17px;border-bottom:1px solid var(--line)}.brand{font-size:20px;font-weight:700;display:flex;gap:10px;align-items:center}
+.mark{background:var(--ink);color:#ffe2a8;font:italic bold 22px/38px Georgia;text-align:center;width:38px;border-radius:50%}
+main{padding:30px 0;min-height:72vh}footer{padding:15px 0 32px;border-top:1px solid var(--line);color:var(--slate);font-size:13px}
+h1,h2,h3,p,pre{margin:0 0 .7em}h1,h2{font:600 clamp(26px,3vw,38px)/1.35 Georgia,"Songti SC","Noto Serif CJK SC",serif}
+h2{font-size:23px}h3{font-size:18px}p{max-width:65ch;white-space:pre-line}small,.small,.muted{font-size:14px;color:var(--slate)}
+.eyebrow,.tag{color:var(--wine);font-size:13px;font-weight:700;letter-spacing:.09em}.tag{border-radius:4px;background:#f4e7e9;padding:4px 10px}
+.hero{isolation:isolate;position:relative;overflow:hidden;color:white;padding:clamp(24px,5vw,64px);border-radius:18px;background:linear-gradient(120deg,#211b30,#45243c);margin-bottom:32px}
+.hero h1{font-size:clamp(32px,4.2vw,51px);margin:.35em 0}.hero p{color:#f2e5dc;max-width:36em;margin-bottom:1.3em}.hero .eyebrow{color:#edc893}.hero button{background:#ffe4b7;color:var(--ink)}.hero .alt{background:transparent;color:white;border:1px solid #937685}
+.art{position:absolute;right:7%;top:4%;width:25%;height:95%;z-index:-1;transform:rotate(18deg)}
+.art i{display:block;border:1px solid #dbb075;width:56%;height:82%;border-radius:50%;position:absolute;top:9%;left:20%;opacity:.52}
+button{font:inherit;cursor:pointer;background:var(--wine);color:white;border:1px solid transparent;padding:10px 19px;border-radius:7px;font-weight:600;transition:filter .2s}
+button:hover{filter:brightness(1.11)}button.alt{background:white;color:var(--ink);border-color:#d3cad1}button.ghost{background:none;color:var(--wine);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus,textarea:focus,summary:focus-visible,select:focus{outline:3px solid var(--amber);outline-offset:2px}
+.alert,#error:not(:empty){background:#fff0de;padding:14px 18px;border-left:4px solid #bc6b28;margin:14px 0}
+#error:not(:empty){position:sticky;top:12px;z-index:10;background:#ffe8e5;color:#81253a;box-shadow:0 5px 16px #34203216}
+.box,details,.tile{background:white;border-radius:11px;border:1px solid var(--line);padding:clamp(16px,2.4vw,30px);margin-bottom:16px}
+details{padding:15px 20px}summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:14px}
+.grid,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{display:flex;flex-direction:column;padding:20px}.tile .actions{margin-top:auto}.letter{font:italic 38px Georgia;color:var(--wine);display:block;margin-bottom:.35em}
+.track{display:flex;gap:2px;margin:14px 0 26px;overflow-x:auto}.step{flex:1 0 max-content;padding:9px 12px;border-top:3px solid #d9d3d0;color:var(--slate);font-size:14px}
+.step.here{color:var(--wine);border-color:var(--wine);font-weight:700;background:#efe2e6}.step.done{border-color:var(--green);color:var(--green)}
+dl{margin:0}dt{color:var(--wine);font-size:14px;font-weight:700}dd{margin:3px 0 16px;white-space:pre-wrap}
+input,select,textarea{min-width:0;width:100%;font:inherit;background:#fdfcfa;color:var(--ink);border-radius:5px;border:1px solid #cfc7c5;padding:8px 9px;display:block;margin-top:5px}input[type=checkbox]{width:auto;display:inline;accent-color:var(--wine);margin-right:8px;transform:scale(1.25)}
+label{display:block;margin:0 0 12px;font-size:15px;font-weight:500}textarea{resize:vertical}input[type=file]{font-size:14px}
+pre{white-space:pre-wrap;word-break:break-word;background:#faf8f6;padding:12px;border-radius:4px;font:14px/1.65 ui-monospace,monospace}
+img,video,audio{display:block;width:100%;max-height:68vh;object-fit:contain;background:var(--paper);margin-bottom:12px}
+.proof img{cursor:zoom-in}.blind img{width:160px;max-width:100%;height:auto;max-height:none;margin:0 auto 14px;filter:grayscale(1)}.blind h3,.blind dl{display:none}.blind .proof{margin-bottom:16px}.blind .tile .actions{visibility:hidden}.proof img.zoom{max-height:none;cursor:zoom-out}.actions{padding-top:6px}.job{border-top:1px solid var(--line);padding:15px 2px}
+[hidden]{display:none!important}
+@media(max-width:840px){.trio{grid-template-columns:1fr}.art{opacity:.19}.track{flex-wrap:wrap}.step{padding:5px;font-size:13px}.tile img,.tile video{max-height:48vh}}
+@media(max-width:580px){.grid{grid-template-columns:1fr;gap:4px}.brand{font-size:17px}header{padding-top:15px}.hero button,button{padding:9px 12px;font-size:15px}main{padding-top:16px}.hero h1{font-size:29px}}
+</style></head><body>
+<header><div class="brand"><span class="mark">L</span>领域创作工作室 <small>7.1</small></div><div class="actions"><button class="ghost" id="reload" hidden>刷新进度</button><button class="alt" id="home">所有任务</button></div></header>
+<main><div role="alert" id="error"></div><div id="view" aria-live="polite">正在打开本机工作室…</div></main>
+<footer><span>LINGYU STUDIO　/　仅本机保存</span><span>不会自动上传素材或发布作品</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),view=$('view'),err=$('error');
+let token=location.hash.slice(1)||sessionStorage.getItem('lt71'),order='',busy=false,links=[];
+if(location.hash){sessionStorage.setItem('lt71',token);history.replaceState(null,'','/')}
+const pages={cover:'录取喜报',value:'专业与就业',topic:'深度专题',video:'短视频'};
+const names={job:'任务代号',school:'院校',programme:'专业与学位',brief:'创作目标与公开信息',audience:'受众',campus_anchor:'校区与可识别的现场',source_version:'资料版本',rights_version:'授权版本',asset_version:'素材版本',brand_version:'品牌版本',evidence_ids:'公开依据或匿名索引，每行一条',judgement:'本轮判断',basis:'依据',risk:'风险',question:'需要你确认',mechanism:'怎么表达',framing:'视角',silhouette:'主轮廓',copy:'逐行文案',sacrifice:'取舍',evidence:'证据',shots:'分镜',variable:'本轮只比较',input:'输入',change:'做了什么改变',result:'结果',check:'复核',rights_evidence:'使用许可和范围',facts_evidence:'事实核对结果与来源',layer_plan:'素材、位置与图层安排',source_note:'内页来源注记',redaction_evidence:'已脱敏原件的复核记录',rank_source:'榜单链接与年份',rank_scope:'主体、名次及并列情况',job_sources:'招聘原页与核验日期，每行一条',fortune_source:'同年度榜单来源',group_link:'公司与上榜集团关系',reviewer:'审校人代号',seconds:'片长（1–300 秒）'};
+const qa={facts:'学校、校区、学位与事实',rights:'授权范围',privacy:'个人隐私',phone_read:'手机缩略阅读',typography:'中英排版与断行',manual_visual:'叙事、光影与主次',authentic_campus:'校景与实拍来源',redacted_letter:'原件比对与脱敏',pocket:'纸张入袋与阴影',brand:'品牌及联络信息',code_left:'左码实扫与落点',code_right:'右码实扫与落点',timing:'时长与节奏',muted:'静音可读',captions:'字幕与安全区',frame_privacy:'逐帧隐私',music_rights:'声音授权',sync:'声画同步',end_frame:'片尾停留',sources:'资料来源',no_contacts:'无机构与联系方式',rank_scope:'榜单范围',employer_and_status:'雇主与岗位状态'};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=x=>esc(typeof x==='object'?JSON.stringify(x,null,2):x);
+const detail=(title,body)=>'<details><summary>'+esc(title)+'</summary>'+body+'</details>';
+const dataView=d=>'<dl>'+Object.entries(d).map(([k,v])=>'<dt>'+esc(names[k]||k)+'</dt><dd>'+fmt(Array.isArray(v)&&typeof v[0]==='string'?v.join('\n'):v)+'</dd>').join('')+'</dl>';
+const button=(id,name,cls='')=>'<button type="button" class="'+cls+'" id="'+id+'">'+esc(name)+'</button>';
+const field=(id,title=names[id],v='',kind='text')=>'<label>'+esc(title)+(kind==='area'?'<textarea rows="3" id="'+id+'">'+esc(v)+'</textarea>':'<input type="'+kind+'" id="'+id+'" value="'+esc(v)+'">')+'</label>';
+const tick=(id,lab,on=false)=>'<label><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'>'+esc(lab)+'</label>';
+const select=(id,lab,opts)=>'<label>'+esc(lab)+'<select id="'+id+'">'+Object.entries(opts).map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('')+'</select></label>';
+const upload=(id,label,types)=>'<label>'+esc(label)+'<input id="'+id+'" type="file" accept="'+types+'"></label>';
+const val=id=>$(id).value.trim(),lines=id=>val(id).split('\n').map(x=>x.trim()).filter(Boolean);
+function file(id){const f=$(id).files[0];if(!f||f.size>80000000)throw Error('缺少文件或单个文件超过 80 MB。');return f}
+function save(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+async function api(req,bytes){
+ if(!token)throw Error('请从启动器打开本机页面。');
+ let headers={'X-Desk-Key':token,'Content-Type':bytes?'application/octet-stream':'application/json'};
+ if(bytes)headers['X-Request']=JSON.stringify(req);
+ const response=await fetch(bytes?'/make':'/do',{method:'POST',headers,body:bytes||JSON.stringify(req),cache:'no-store'});
+ if(!response.ok)throw Error((await response.json()).error||'请核对本轮。');
+ return response.headers.get('Content-Type').includes('application/json')?response.json():response.blob()
+}
+async function act(fn){
+ if(busy)return;busy=true;err.textContent='';document.body.inert=true;
+ try{await fn()}catch(e){err.textContent=e.message==='Failed to fetch'?'无法连接，请确认启动窗口仍在运行。':e.message;err.scrollIntoView()}
+ finally{busy=false;document.body.inert=false}
+}
+const on=(id,fn)=>$(id).onclick=()=>act(fn);
+function paint(html,id=''){
+ links.forEach(URL.revokeObjectURL);links=[];order=id;$('reload').hidden=!id;
+ view.innerHTML=html;window.scrollTo(0,0)
+}
+const openOrder=async id=>show(await api({action:'status',order:id}));
+on('home',home);on('reload',()=>openOrder(order));
+async function home(){
+ const jobs=(await api({action:'list'})).items;
+ paint('<section class="hero"><div aria-hidden="true" class="art">'+Array.from({length:17},(_,i)=>'<i style="transform:rotate('+i*8+'deg)"></i>').join('')+'</div><div class="eyebrow">01　/　创作与审稿</div><h1>这一轮，由你定。</h1><p>先听一个判断，再看三个方向。选定之后，下一位创作者才接手。海报与短片可以共用同一份创意。</p><div class="actions">'+button('new','新建任务')+button('demo','体验第一轮','alt')+'</div></section><h2>最近的任务</h2>'+
+ (jobs.map((j,i)=>'<div class="line job"><div><b>'+esc(j.job)+'　'+esc(j.school)+'</b><br><small>'+esc(pages[j.page]||'—')+'　·　'+esc(j.role)+'　·　'+esc(j.next)+'　·　'+esc(j.order.slice(-6))+'</small></div>'+button('j'+i,'打开','alt')+'</div>').join('')||'<p class="muted">还没有任务。可以先用匿名样例体验分析确认和选稿。</p>')+
+ detail('与 ChatGPT 配合的方式','下载本轮任务文件，交给独立创作项目。拿回结果文件和需要的三件小样，在此导入。本人确认和验收只在这里进行。勿发送本机链接、订单库、原信或私密资料。'));
+ jobs.forEach((j,i)=>on('j'+i,()=>openOrder(j.order)));on('new',()=>create());on('demo',async()=>show(await api({action:'demo'})))
+}
+const baseKeys=['job','school','programme','audience','campus_anchor','source_version','rights_version','asset_version','brand_version'];
+function fields(ctx={},edit=false){
+ return '<div class="grid">'+baseKeys.filter(k=>!edit||!['job','school','programme'].includes(k)).map(k=>field(k,names[k],ctx[k]||'')).join('')+'</div>'+field('brief',names.brief,ctx.brief||'','area')+field('evidence_ids',names.evidence_ids,(ctx.evidence_ids||[]).join('\n'),'area')+tick('careers','涉及招聘或职业方向',ctx.careers)+'<div id="video">'+field('seconds',names.seconds,ctx.seconds||30,'number')+tick('letter','短片中需要已脱敏的真实信件',ctx.letter)+'</div>'
+}
+function context(ctx={}){
+ let page=ctx.page||val('page'),data={...ctx,page};
+ for(let k of [...baseKeys,'brief'])if($(k)){data[k]=val(k);if(!data[k])throw Error('请填写'+names[k]+'，未知可写待核。')}
+ data.evidence_ids=lines('evidence_ids');if(!data.evidence_ids.length)throw Error('请列一条依据，未知可写待核。');data.careers=$('careers').checked;
+ if(page==='video'){data.seconds=Number(val('seconds'));data.letter=$('letter').checked}
+ return data
+}
+function create(){
+ paint('<h1>新建任务</h1><p class="muted">以下信息会写入任务文件。仅填可交给创作者的内容。可用匿名代号、公开链接和版本号，未核对项请写“待核”。</p><div class="box">'+select('page','作品类型',pages)+fields()+button('start','交给选题策划')+'</div>');
+ $('page').onchange=()=>$('video').hidden=val('page')!=='video';$('page').onchange();
+ on('start',async()=>show(await api({action:'start',context:context()})))
+}
+async function show(s){
+ const run=(action,extra={},blob)=>api({action,order:s.order,ticket:s.ticket,...extra},blob);
+ const step=async(...args)=>show(await run(...args));
+ const flow={...s.route,MASTER:'制作',QA:'审校'};
+ const sidebar=Object.keys(flow).map(k=>'<span class="step '+(s.role===k?'here':s.locked?.[k]?'done':'')+'">'+esc(flow[k])+(s.locked?.[k]?' · '+esc(s.locked[k]):'')+'</span>').join('');
+ const methods=(s.evidence||[]).map(e=>detail(e.role+'　'+e.skill+' · '+e.status,e.contribution?dataView(e.contribution):'暂无本轮成果。')).join('');
+ const sampleLinks=Object.entries(s.samples||{});
+ const reached=Object.entries(flow).slice(0,Object.keys(flow).indexOf(s.role)+1).reverse();
+ paint('<div class="line"><div class="eyebrow">'+esc(s.job)+'　/　'+esc(pages[s.page])+'　/　第 '+s.round+' 轮</div><span class="tag">'+esc(s.next||'暂停')+'</span></div><div class="track">'+sidebar+'</div>'+(s.demo?'<div class="alert">匿名演练只示范第一位角色的两次确认。演练单不能用于交付。</div>':'')+
+ '<h1>'+esc(flow[s.role])+'</h1>'+(s.revision?'<p>退修要求　'+esc(s.revision)+'</p>':'')+(sampleLinks.length?'<div class="box"><p class="muted">已选小样可单独取回。交接给下一角色时请与当前任务文件一起发送。</p><div class="actions">'+sampleLinks.map(([r,a])=>button('locked'+r,a.name,'alt')).join('')+'</div></div>':'')+'<section id="work"></section>'+
+ detail('本单依据与已选方向',dataView(s.brief)+dataView(s.locked_titles||{}))+
+ (methods?detail('各项方法做了什么',methods):'')+
+ detail('操作记录',button('history','读取本单记录','alt')+'<div id="log"></div>')+
+ detail('退回修改','<p>退回后，该步及下游的旧决定和旧导出许可失效。更换事实依据从选题重新核定。</p>'+select('target','退回到',Object.fromEntries(reached))+field('reason','修改原因或重新提案要求')+
+ detail('同时更新资料或版本',fields(s.brief,true))+
+ button('back','确认退回','ghost')),s.order);
+ $('video').hidden=s.page!=='video';
+ for(let [r,a] of sampleLinks)on('locked'+r,async()=>save(await run('selected',{from_role:r}),a.name));
+ on('history',async()=>{$('log').innerHTML=(await run('history')).history.map(i=>'<div class="job">'+esc(new Date(i.at).toLocaleString())+'　'+esc(i.role)+'　'+esc(i.decision||i.op)+' → '+esc(i.step)+'</div>').join('')});
+ on('back',async()=>{
+  if(!val('reason'))throw Error('请写清需要修改的部分。');
+  const ctx=context(s.brief);if(!('careers' in s.brief)&&!ctx.careers)delete ctx.careers;
+  if(!('letter' in s.brief)&&!ctx.letter)delete ctx.letter;
+  if(confirm('退回后需要重新确认受影响的内容。确定退回？'))await step('rewind',{target:val('target'),reason:val('reason'),context:ctx})
+ });
+ const box=$('work'),stage=s.stage;
+ if(stage==='blocked'){box.innerHTML='<p class="alert">'+esc(s.problem)+'。请用下面的退回修改。</p>';return}
+ if(s.demo&&s.role!=='S1'){box.innerHTML='<div class="box"><h2>刚才选了 '+esc(s.locked.S1)+'，下一步只允许创意总监做分析。</h2><p>本轮已完成。可以打开下方的操作记录，或退回重新体验。</p>'+button('again','新建正式任务')+'</div>';on('again',create);return}
+ if(['analyse','propose'].includes(stage)){
+  const analysis=stage==='analyse';
+  const ext=analysis?null:{P1:'.png,.svg',P2:'.png,.svg',V2:'.wav',V3:'.mp4'}[s.role];
+  const headline=analysis?'先看判断，确认后才提案':'本轮分析已确认，可以准备三案';
+  box.innerHTML='<div class="box"><h2>'+headline+'</h2><p class="muted">本轮调用　'+s.skills.map(esc).join(' · ')+'</p>'+
+  (s.demo?button('sample',analysis?'查看策划判断':'查看三个方向'):
+  '<p>把任务文件交给 ChatGPT。只导入返回的结果文件'+(ext?'和三个独立小样':'')+'。选择权留在这里。</p>'+button('task','下载本轮任务')+'</div><div class="box"><h2>收取'+(analysis?'分析':'三案')+'</h2>'+upload('result','结果文件 · JSON','.json')+
+  (ext?'<div class="trio">'+[...'ABC'].map(k=>upload('pick'+k,k+' 稿 · '+ext,ext)).join('')+'</div>':'')+
+  button('import','导入并核对','alt'))+'</div>';
+  if(s.demo){on('sample',()=>step('sample'));return}
+  on('task',async()=>save(new Blob([JSON.stringify(await run('task'),null,2)],{type:'application/json'}),'LT-'+s.order.slice(-6)+'-'+s.role+'-R'+s.round+'-'+stage+'.json'));
+  on('import',async()=>{
+    let result;try{result=JSON.parse(await file('result').text())}catch{throw Error('请选择有效的结果 JSON。')}
+    if(result.instruction)throw Error('请导入创作者返回的结果，当前选中的是任务文件。');
+    const files={};
+    if(ext)for(let i of 'ABC'){
+     let f=file('pick'+i);files[i]={name:f.name,bytes:await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)})}
+    }
+    await step('result',{result,files})
+  });return
+ }
+ let permit;
+ const seen=async()=>{permit=(await run('shown',{display:s.display_id})).permit};
+ const answer=reply=>step('answer',{permit,reply});
+ async function preview(id,name){
+   const b=await run('media',name?{name}:{}),url=URL.createObjectURL(b);links.push(url);
+   const tag=b.type.startsWith('audio')?'audio':b.type.startsWith('video')?'video':'img';
+   const el=document.createElement(tag);el.controls=true;el.alt='本轮样稿';
+   await new Promise((ok,no)=>{
+    let timer=setTimeout(()=>no(Error('预览超时，请刷新或退回更换格式。')),25000);
+    el.onerror=()=>{clearTimeout(timer);no(Error('无法预览文件，请退回更换格式。'))};
+    el[tag==='img'?'onload':'onloadeddata']=()=>{clearTimeout(timer);ok()};
+    el.preload='auto';el.src=url;$(id).appendChild(el)
+   });if(tag==='img')el.onclick=()=>el.classList.toggle('zoom')
+ }
+ if(stage==='await_analysis_confirmation'){
+   box.innerHTML='<div class="box">'+dataView(s.display)+button('yes','确认分析')+'<p class="muted">仅同意这个判断。需要修改请在下方退回。</p></div>';
+   await seen();on('yes',()=>answer('确认分析'));return
+ }
+ if(stage==='paused'){
+   box.innerHTML='<div class="box"><p>已选 '+esc(s.chosen)+'，当前暂停。</p>'+button('resume','恢复推进')+'</div>';await seen();on('resume',()=>answer('恢复推进'));return
+ }
+ if(stage==='await_user_selection'){
+   let opts=s.display.options;
+   box.innerHTML='<p>请比较三个方向。都不合适时，使用下方的退回修改。</p>'+(s.display.variable?'<p>只比较　'+esc(s.display.variable)+'</p>':'')+
+   (s.role==='P1'?'<div class="actions">'+button('blind','160 像素黑白盲看','alt')+'<p class="muted">先辨认轮廓与视觉重心。恢复原色后再决定。</p></div>':'')+
+   '<div class="trio" id="board">'+opts.map(({id,title,proof,centres,...body})=>'<article class="tile"><b class="letter">'+id+'</b><h3>'+esc(title)+'</h3><div class="proof" id="p'+id+'"></div>'+dataView(body)+'<div class="actions" id="a'+id+'"></div></article>').join('')+'</div>';
+   if(s.role==='P1')on('blind',()=>{
+    const blind=$('board').classList.toggle('blind');
+    $('blind').textContent=blind?'恢复原色与选稿':'160 像素黑白盲看'
+   });
+   for(let r of opts)if(r.proof)await preview('p'+r.id,r.proof);
+   await seen();
+   for(let id of 'ABC'){
+    $('a'+id).innerHTML=button('choose'+id,'选 '+id)+button('halt'+id,'选 '+id+' 并暂停','alt');
+    on('choose'+id,()=>answer('选 '+id));on('halt'+id,()=>answer('选 '+id+'，先别做'))
+   }return
+ }
+ if(stage==='production'){
+   let text=['rights_evidence','facts_evidence','layer_plan','source_note','redaction_evidence','rank_source','rank_scope'];
+   const basic=text.slice(0,3).map(k=>field(k,names[k],'','area')).join('');
+   box.innerHTML='<div class="box"><h2>核对制作单</h2>'+dataView({copy:s.copy})+basic+
+    (['value','topic'].includes(s.page)?field('source_note'):'')+((s.page==='cover'||s.brief.letter)?field('redaction_evidence'):'')+
+    select('rank','排名',{omit:'不展示排名',verified:'已核实并展示'})+'<div id="rankbox" hidden>'+field('rank_source')+field('rank_scope')+'</div>'+
+    select('jobs','职业信息',{directions:'无招聘主张或仅讲方向',listings:'已核实的岗位',fortune:'含世界五百强主张'})+
+    '<div id="jobbox" hidden>'+field('job_sources',names.job_sources,'','area')+'</div><div id="fortune" hidden>'+field('fortune_source')+field('group_link')+'</div>'+
+    tick('rights','我已核对授权范围')+tick('copyok','我已核对选定的公开文案')+button('plan','核准本版制作单')+'</div>';
+   $('rank').onchange=()=>$('rankbox').hidden=val('rank')==='omit';
+   $('jobs').onchange=()=>{$('jobbox').hidden=val('jobs')==='directions';$('fortune').hidden=val('jobs')!=='fortune'};
+   on('plan',()=>{
+    if(val('jobs')==='fortune')text=[...new Set(text.concat('fortune_source','group_link'))];else text=text.slice(0,7);
+    const data=Object.fromEntries(text.map(k=>[k,$(k)?val(k):'']));
+    Object.assign(data,{rank:val('rank'),jobs:val('jobs'),job_sources:lines('job_sources'),permissions_checked:$('rights').checked,approved_public_copy:$('copyok').checked});
+    return step('plan',{data})
+   });return
+ }
+ if(stage==='proof'){
+   let cover=s.page==='cover',video=s.page==='video';
+   box.innerHTML='<div class="box"><h2>准备待审'+(video?'短片':'样稿')+'</h2>'+detail('已核准的文案与要求',dataView(s.handoff.plan))+
+   (video?'':detail('可选 · 交给 ChatGPT 做一份辅助素材','<p>只描述一个道具或非纪实环境。写清视点、动作、光向、留白和边缘。任务文件不会附上文案或原信。发送前再检查一遍。</p>'+field('aux','单层说明','','area')+tick('safe','已核对本单权限和描述，确认没有身份信息')+button('asset','下载单层素材任务','alt'))) +
+   (video?'<p>请提交含声音的 9∶16 MP4，宽度至少 1080，时长与本单一致。本机需要 ffprobe。</p>'+upload('film','已完成的本地短片','.mp4'):
+   '<p>9∶16，宽至少 1080 像素，最多 1200 万像素。请先在本机排好正式文字和真实素材。</p>'+upload('base',cover?'底图与信封后片 · 不透明 PNG':'排版成稿 · 不透明 PNG','.png')+
+    (cover?upload('paper','原信截取 · 仅限不可逆脱敏后的不透明 PNG','.png')+upload('front','信封前襟 · 与底图同尺寸，保留透明区的 PNG','.png')+
+      '<p class="muted">以左上角为原点。原信按原尺寸放入，前襟必须完全挡住信纸底边，且不能碰到受保护的行。</p><div class="trio">'+field('x','信纸左边距 px','','number')+field('y','信纸上边距 px','','number')+field('protect','从纸顶保护的行数','','number')+'</div>':''))+
+    button('make',cover?'合成待审稿':'提交待审稿')+'</div>';
+   if(!video)on('asset',async()=>{
+    const packet=await run('asset',{description:val('aux'),reviewed:$('safe').checked,plan:s.handoff.id});
+    save(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}),'LT-asset-'+packet.ref.slice(0,10)+'.json')
+   });
+   async function layer(id){
+     const f=file(id);if(!f.name.toLowerCase().endsWith('.png')||new Uint8Array(await f.slice(0,8).arrayBuffer()).join()!=='137,80,78,71,13,10,26,10')throw Error('只允许 PNG 图层。');
+     let bmp=await createImageBitmap(f),width=bmp.width,height=bmp.height;
+     if(width*height>12000000){bmp.close();throw Error('图层过大。')}
+     let cv=document.createElement('canvas');cv.width=width;cv.height=height;
+     let ctx=cv.getContext('2d');ctx.drawImage(bmp,0,0);bmp.close();
+     const bytes=ctx.getImageData(0,0,width,height).data;cv.width=0;
+     return {width,height,bytes}
+   }
+   on('make',async()=>{
+    let body,meta={};
+    if(video)body=file('film');
+    else{
+     const b=await layer('base');meta={width:b.width,height:b.height};
+     let parts=[b.bytes];
+     if(cover){
+      const p=await layer('paper'),a=await layer('front');
+      if(a.width!==b.width||a.height!==b.height)throw Error('底图与前襟尺寸不一致。');
+      for(let k of ['x','y','protect']){if(!val(k))throw Error('请填写信纸位置和保护行。');meta[k]=Number(val(k))}
+      Object.assign(meta,{paperW:p.width,paperH:p.height});parts.push(p.bytes,a.bytes)
+     }
+     body=new Blob(parts)
+    }
+    await step('render',{medium:s.page,meta,plan:s.handoff.id},body)
+   });return
+ }
+ if(['review','await_acceptance','accepted'].includes(stage)){
+   box.innerHTML='<section class="box"><div class="line"><h2>'+({review:'逐项审校',await_acceptance:'请验收这一版',accepted:'本版已接收，未发布'})[stage]+'</h2><small>版本　'+esc(s.proof.sha256.slice(0,12))+'</small></div><div class="proof" id="preview"></div><div id="last"></div></section>';
+   await preview('preview');
+   let last=$('last');
+   if(stage==='review'){
+    last.innerHTML='<p>放大查看原稿。每项填写实测依据，只能提交全部通过的稿件。有问题请退回。</p>'+detail('审校说明',Object.values(s.review_guide).map(v=>'<pre>'+esc(v)+'</pre>').join(''))+
+      '<div class="grid">'+field('reviewer')+select('mode','审校方式',{self:'自行检查',independent:'独立人员已实际审阅'})+'</div>'+
+      '<div class="grid">'+s.review_keys.map(k=>field('check_'+k,qa[k]||k)).join('')+'</div>'+field('risk','残余风险和处理意见')+tick('verified','以上各项都已实际检查并通过')+button('review','提交本版审校');
+    on('review',()=>{
+      if(!$('verified').checked)throw Error('请完成本版全部检查。');
+      const checks=Object.fromEntries(s.review_keys.map(k=>[k,{result:'pass',evidence:val('check_'+k)}]));
+      return step('review',{digest:s.proof.sha256,data:{checks,mode:val('mode'),risk:val('risk'),reviewer:val('reviewer')}})
+    });return
+   }
+   last.innerHTML=detail('本版审校记录',dataView(s.review))+'<p>审校意见　'+esc(s.review.risk)+'</p>';
+   if(stage==='await_acceptance'){
+     await seen();last.insertAdjacentHTML('beforeend',button('accept','接收本版'));on('accept',()=>answer('接收本版'));return
+   }
+   last.insertAdjacentHTML('beforeend',button('export','导出已接收文件')+
+    (s.page==='video'?'':'<p></p>'+detail('将策略、故事和文案复用到新短片','<p>短片仍需逐轮确定分镜、声音与剪辑。撤回原版将冻结关联短片。</p>'+field('newjob','短片新代号')+field('duration',names.seconds,30,'number')+field('rights','短片复用授权依据')+tick('reuse','确认将共同三项复用到本次视频')+button('transfer','新建关联短片','alt'))));
+   on('export',async()=>save(await run('export'),'LT-'+s.order.slice(-6)+'-'+s.proof.sha256.slice(0,8)+(s.page==='video'?'.mp4':'.png')));
+   if(s.page!=='video')on('transfer',()=>{
+    if(!$('reuse').checked)throw Error('请先核对复用权限。');
+    return step('transfer',{job:val('newjob'),seconds:Number(val('duration')),rights:val('rights'),reply:'确认复用共同三项到本次视频'})
+   });return
+ }
+ throw Error('未知步骤，请刷新。')
+}
+act(home);
+</script></body></html>
