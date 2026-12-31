@@ -1,0 +1,11 @@
+{
+  "version": "8.0.0-next",
+  "upstream_repo": "leadingtoplondon/lingyu-creative-studio",
+  "upstream_branch": "design/production-gate-v7.1",
+  "upstream_version": "7.1.0",
+  "upstream_commit": "f170bdecae4a8e753f48b4db8694d99888e846e0",
+  "fork_repo": "anstongao/lingyu-creativestudio-next",
+  "active_branch": "v8/antigravity-gemini",
+  "drive_vault": "Google Drive/Lingyu-Vault",
+  "platforms": ["antigravity", "gemini-gem", "gemini-cli"]
+}

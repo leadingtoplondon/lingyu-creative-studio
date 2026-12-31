@@ -1,59 +1,325 @@
 {
-  "version": "6.0.0",
+  "version": "7.1.0",
+  "default_mode": "M2",
+  "modes": {
+    "M1": {
+      "id": "chaining",
+      "label": "串行链（严格双停顿）",
+      "anthropic_pattern": "Prompt Chaining",
+      "description": "保留原有单角色双停顿门禁（S1->S2->S3->P1->P2 或 S1->S2->S3->V1->V2->V3），每步等待用户确认判断与选案。",
+      "when": "首次合作、极重要/高敏感订单、用户显式要求逐环把关",
+      "subagents": false,
+      "max_eval_rounds": 0
+    },
+    "M2": {
+      "id": "routing",
+      "label": "智能路由（默认开机入口）",
+      "anthropic_pattern": "Routing",
+      "description": "连接 GitHub 后自动识别任务类型（cover/value/topic/video/edit/audit/prompt），并从 M1/M3/M4/M5 中推荐并执行最高效模式。",
+      "when": "用户未显式指定模式时的默认入口",
+      "subagents": false,
+      "delegates_to": ["M1", "M3", "M4", "M5"]
+    },
+    "M3": {
+      "id": "parallel",
+      "label": "并行发散",
+      "anthropic_pattern": "Parallelization",
+      "description": "由 AI 自动并发调用 3 个独立子代理，按 3 种反差方向加载核心技能（concept-lab/editorial-copy/key-art 等）同时产出完整提案 A/B/C，用户仅 3 选 1。",
+      "when": "单张海报/日常创意提案，希望反差大、减少串行传话损耗",
+      "subagents": true,
+      "parallel_workers": 3,
+      "core_skills": ["concept-lab", "editorial-copy", "key-art", "image-brief"],
+      "max_eval_rounds": 0
+    },
+    "M4": {
+      "id": "orchestrator",
+      "label": "总管-工人",
+      "anthropic_pattern": "Orchestrator-Workers",
+      "description": "针对多平台/多物料套装任务，由主代理动态拆分子任务（如主海报/竖版视频/小红书/公众号头图），派发子代理并发制作后统一对齐汇总。",
+      "when": "涉及 2 种以上物料、跨平台尺寸或图文+视频联动的复杂项目",
+      "subagents": true,
+      "dynamic_split": true,
+      "max_eval_rounds": 1
+    },
+    "M5": {
+      "id": "eval",
+      "label": "生成-评审闭环",
+      "anthropic_pattern": "Evaluator-Optimizer",
+      "description": "产稿后自动派发独立只读评审子代理（agents/review.md + skills/finish-review/SKILL.md）按硬标准挑刺，不达标则自动调用 surgical-revision 回炉修订（最多 2 轮），再交用户拍板。",
+      "when": "对质感要求高、需要去模板味/AI 味，可单独使用或接在 M3/M4 末尾收口",
+      "subagents": true,
+      "reviewer": "agents/review.md",
+      "eval_skills": ["finish-review"],
+      "revise_skills": ["surgical-revision"],
+      "max_eval_rounds": 2
+    }
+  },
   "roles": "agents/studio-director.md",
+  "reviewer": "agents/review.md",
+  "profiles": {
+    "S1": {
+      "name": "选题策划",
+      "file": "agents/strategy.md",
+      "kind": "angle",
+      "skills": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "output": "传播重点"
+    },
+    "S2": {
+      "name": "创意总监",
+      "file": "agents/creative.md",
+      "kind": "story",
+      "skills": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab"
+      ],
+      "output": "故事机制"
+    },
+    "S3": {
+      "name": "文案编辑",
+      "file": "agents/copy.md",
+      "kind": "copy",
+      "skills": [
+        "editorial-copy"
+      ],
+      "output": "双语文案"
+    },
+    "P1": {
+      "name": "美术指导",
+      "file": "agents/art.md",
+      "kind": "layout",
+      "skills": [
+        "key-art",
+        "image-brief"
+      ],
+      "output": "独立构图小样"
+    },
+    "P2": {
+      "name": "版式与合成",
+      "file": "agents/print.md",
+      "kind": "detail",
+      "skills": [
+        "type-rank"
+      ],
+      "output": "局部打样"
+    },
+    "V1": {
+      "name": "分镜导演",
+      "file": "agents/storyboard.md",
+      "kind": "shots",
+      "skills": [
+        "script-beats",
+        "shot-continuity"
+      ],
+      "output": "带秒数的分镜"
+    },
+    "V2": {
+      "name": "声音指导",
+      "file": "agents/audio.md",
+      "kind": "audio",
+      "skills": [
+        "sound-direction"
+      ],
+      "output": "等长试听"
+    },
+    "V3": {
+      "name": "剪辑指导",
+      "file": "agents/cut.md",
+      "kind": "cut",
+      "skills": [
+        "roughcut-review"
+      ],
+      "output": "等长低清片段"
+    }
+  },
+  "pipelines": {
+    "cover": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "P1": [
+        "key-art",
+        "image-brief"
+      ],
+      "P2": [
+        "type-rank",
+        "letter-press"
+      ]
+    },
+    "value": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk",
+        "value-careers"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab",
+        "series-topic"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "P1": [
+        "key-art",
+        "image-brief"
+      ],
+      "P2": [
+        "type-rank"
+      ]
+    },
+    "topic": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab",
+        "series-topic"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "P1": [
+        "key-art",
+        "image-brief"
+      ],
+      "P2": [
+        "type-rank"
+      ]
+    },
+    "video": {
+      "S1": [
+        "brief-strategy",
+        "evidence-desk"
+      ],
+      "S2": [
+        "campus-identity",
+        "discipline-story",
+        "concept-lab",
+        "series-topic"
+      ],
+      "S3": [
+        "editorial-copy"
+      ],
+      "V1": [
+        "script-beats",
+        "shot-continuity"
+      ],
+      "V2": [
+        "sound-direction"
+      ],
+      "V3": [
+        "roughcut-review"
+      ]
+    }
+  },
   "routes": {
     "cover": [
+      "brief-strategy",
       "evidence-desk",
       "campus-identity",
       "discipline-story",
-      "editorial-copy",
       "concept-lab",
+      "editorial-copy",
       "key-art",
-      "type-rank",
       "image-brief",
+      "type-rank",
       "letter-press",
       "finish-review"
     ],
     "value": [
+      "brief-strategy",
       "evidence-desk",
-      "campus-identity",
       "value-careers",
+      "campus-identity",
       "discipline-story",
-      "editorial-copy",
       "concept-lab",
-      "key-art",
-      "type-rank",
-      "image-brief",
       "series-topic",
+      "editorial-copy",
+      "key-art",
+      "image-brief",
+      "type-rank",
       "finish-review"
     ],
     "topic": [
+      "brief-strategy",
       "evidence-desk",
-      "series-topic",
+      "campus-identity",
       "discipline-story",
-      "editorial-copy",
       "concept-lab",
+      "series-topic",
+      "editorial-copy",
       "key-art",
-      "type-rank",
       "image-brief",
+      "type-rank",
+      "finish-review"
+    ],
+    "video": [
+      "brief-strategy",
+      "evidence-desk",
+      "campus-identity",
+      "discipline-story",
+      "concept-lab",
+      "series-topic",
+      "editorial-copy",
+      "script-beats",
+      "shot-continuity",
+      "sound-direction",
+      "roughcut-review",
       "finish-review"
     ],
     "edit": [
       "surgical-revision",
       "evidence-desk",
-      "type-rank",
-      "letter-press",
       "finish-review"
+    ],
+    "audit": [
+      "finish-review",
+      "surgical-revision"
     ],
     "prompt": [
       "campus-identity",
       "discipline-story",
       "key-art",
       "image-brief"
-    ],
-    "audit": [
-      "finish-review",
-      "surgical-revision"
     ]
+  },
+  "desk": {
+    "entry": "tools/station.py",
+    "protocol": "LT-7.1",
+    "auxiliary_only": "LT-7.1-ASSET",
+    "requires_user_choice": true,
+    "import_stages": ["analyse", "propose"],
+    "export_stage": "accepted",
+    "publish": false
+  },
+  "selection": {
+    "decision_maker": "user",
+    "automatic_selection": false,
+    "requires_later_user_turn": true,
+    "analysis": "await_analysis_confirmation",
+    "proposal": "await_user_selection",
+    "present": [
+      "A",
+      "B",
+      "C"
+    ],
+    "publish": false
   }
 }

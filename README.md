@@ -1,42 +1,27 @@
-# Lingyu Creative Studio　/　6.0.0
+# 领域国际教育 · 图片与短视频创作工作室 8.0-next（Antigravity + Gemini 双端版）
 
-中文国际教育宣传页的主创 Agent、13 个专项 Skill 和两件制作工具。适用于 9:16 录取喜报、学位与职业价值页、按需专题及局部修订。
+本仓库（`anstongao/lingyu-creativestudio-next`）Fork 自 `leadingtoplondon/lingyu-creative-studio`，已同步至 **`7.1.0` 基线**（commit `f170bdecae4a8e753f48b4db8694d99888e846e0`），并在 `v8/antigravity-gemini` 分支升级为 **Antigravity + Gemini 双端统一驱动**的多媒体创作平台。
 
-## 从这里开始
+> **核心原则不变**：每到一个创作角色，先请委托人确认分析判断，再展示 A/B/C 三件可比实物由委托人亲选。新任务一律从 S1 分析开始。所有私密原件、品牌原码与验收成品均保存在 Google Drive `Lingyu-Vault/`，**绝不进入 GitHub**。
 
-1. 对话主创先读 [工作指令](agents/studio-director.md) 和 [路线索引](routes.json)。保留项目里已有的个性化底稿、院校资料与品牌原件。只取本次任务所需章节。GitHub 文件供授权访问，仓库本身不会替对话运行。
-2. 打开 [研究与决策](docs/research.md)，阅读 [两种专业的推演](examples/campaigns.md)。下载后用浏览器打开 examples/board.html，可切换灰度、文字和尺寸。三张 SVG 是去掉个人信息的构图研究，不是官方校园照片或可发布广告。
-3. 做新稿先锁事实、设计小稿、选一稿，再按需生成辅助层。对话中的一句“制作”可以连续做完两段。不索取重复确认。要分开操作时先说“只交制作单与小稿”，再说“沿用已确认制作单，进入制作”。
-4. 有可用图层时用本地浏览器打开 [原件合成台](tools/press.html)。不会传入 GitHub。只载入已脱敏材料，浏览器需支持 Canvas 与 createImageBitmap。不要把未脱敏原件放进工作目录。
-5. [命令与检查](docs/runbook.md) 提供可复现测试和状态解释。无命令行也可用同一套说明人工制作。工作代码不含自动联网抓图、自动发起生图、付费 API 或发帖功能。
+## 双端启动方式（共享同一 GitHub 角色与技能库）
 
-## 路线
+| 使用平台 | 启动方式 | 读取入口 |
+|---|---|---|
+| **Antigravity** | 对话输入 `/lingyu-boot`（读取本机 `~/.gemini/config/skills/lingyu-boot/SKILL.md`） | 通过 `github-anstongao` MCP 读取 `GEMINI.md`、`routes.json`、`agents/`、`skills/`，自动联动生图、盲看脚本、独立 QA 子代理与 `gdrive` 备份 |
+| **Gemini（Gem / AI Studio）** | 复制 [AI_STUDIO_SYSTEM_PROMPT.md](AI_STUDIO_SYSTEM_PROMPT.md) 作为 Gem 系统指令 | 遵循完全一致的 7.2/8.0 双停顿门禁与 18 项方法，通过标准《交接卡》与 Antigravity 无缝接力 |
 
-| 任务 | 使用重点 |
-|---|---|
-| cover | 校区、原件、剪影与文案、中心排名、实体信封和品牌 |
-| value | 训练机制、作品、职业方向、公开岗位证据和脚注 |
-| topic | 只回答指定题目，区分关系与因果 |
-| edit | 准确保护批准区域，只动允许范围 |
-| audit | 依据具体画面指出问题，不擅自重做 |
-| prompt | 只写所需素材层的短指令 |
+## 8.0-next 五项核心增强
 
-## 可复用能力
+1. **双端统一启动层**：`GEMINI.md` + `AI_STUDIO_SYSTEM_PROMPT.md` + 本机 `/lingyu-boot` + `platform/UPSTREAM_LOCK.json`。
+2. **P1/P2 视觉盲看与精确合成**：新增 `tools/visual_proof.py`（自动生成 160px 黑白盲看、360px 手机实读与三稿并排对比板）与 `tools/qr_verify.py`（二维码静区与解码实测），延续 `tools/raster.py` 无损三层 RGBA 入袋合成。
+3. **V1–V3 短视频工作流**：新增 `platform/VIDEO_PIPELINE_V8.md` 与 `tools/video_roughcut.py`（等长 9:16 节奏片校验、静音字幕抽帧与逐帧脱敏检查）。
+4. **真正隔离的 QA 独立审校**：新增 `platform/QA_SUBAGENT_PROTOCOL.md`，在 Antigravity 中通过只读子代理执行 `agents/review.md` + `finish-review` 写审分离验收。
+5. **Google Drive `Lingyu-Vault/` 私有资产与成品备份库**：详见 [STORAGE_POLICY_DRIVE.md](STORAGE_POLICY_DRIVE.md)。
 
-1. [事实编辑与原件边界](skills/evidence-desk/SKILL.md)　收到录取材料、排名或高校宣传主张时，建立写得上版的事实与禁用说法。
-2. [学校识别与照片勘景](skills/campus-identity/SKILL.md)　需要校本视觉、真实校园及非通用构图时，提取能改变构图的场所证据。
-3. [从学科决策到视觉情节](skills/discipline-story/SKILL.md)　专业元素像图标或产品照时，寻找该专业独有的选择、可见改变与作品证据。
-4. [双语广告文案与取舍](skills/editorial-copy/SKILL.md)　用于首屏一句话、双语长名称、价值陈述或专题内容精简。
-5. [三种不同因果关系的小稿](skills/concept-lab/SKILL.md)　新作与全改时实际比较不同创意，保留落选理由，防止换皮。
-6. [主视觉与空间调度](skills/key-art/SKILL.md)　将获选概念变成有机位、遮挡与第二层含义的可制作画面。
-7. [中英文字形与中心名次](skills/type-rank/SKILL.md)　解决长标题、贺语、手写世界排名、手机节奏和信息冲突。
-8. [ChatGPT 素材指令与返修](skills/image-brief/SKILL.md)　决定需不需要生图，将一个明确非证据素材交给绘图工具。
-9. [原信、实体信封与品牌合成](skills/letter-press/SKILL.md)　用于脱敏原文和精确排版，处理纸张穿帮、品牌与二维码。
-10. [专业页与就业证据](skills/value-careers/SKILL.md)　制作独立的专业价值页，核实学习、产出、国内外岗位与来源。
-11. [系列与按需专题](skills/series-topic/SKILL.md)　连接封面和专业页，为第三页的具体疑问设计证据与关系图。
-12. [出片审查与撤稿条件](skills/finish-review/SKILL.md)　在交付或点评时分别验证概念、实物、文字、事实、隐私与技术状态。
-13. [局改与反馈复用](skills/surgical-revision/SKILL.md)　当用户说其余不变、只动上方、改文案或某个局部时，保护其余真实像素。
+## 完整规格与基线文档
 
-## 使用限制
-
-这是由文字助手执行的主创指令与独立核对工具。它没有后台常驻服务，自动选稿、网页真实性、商业授权、隐私与审美判断均不能由脚本证明。研究案例权利属原权利人，未打包第三方作品和客户原件。默认仅在被授权的团队内使用。
+- 架构与增强规格：[docs/SPEC.md](docs/SPEC.md)
+- 7.1 验收合同：[docs/contract71.md](docs/contract71.md)
+- 角色路由表：[routes.json](routes.json)（10 个角色 `agents/` + 18 项方法 `skills/`）
+- 存储与隐私红线：[STORAGE_POLICY_DRIVE.md](STORAGE_POLICY_DRIVE.md)
